@@ -114,7 +114,9 @@ public class BasicType : LuaType
             foreach (var parameter in ctor.GetParameters())
             {
                 var pType = parameter.GetCustomAttribute<LuaCustomType>()?.Target ?? parameter.ParameterType;
-                sb.AppendLine($"---@param {parameter.Name} {Program.GetLuaType(pType, fallback: fallbackType)}");
+                bool isNullable = parameter.HasDefaultValue && parameter.DefaultValue == null ||
+                                  Nullable.GetUnderlyingType(pType) != null || parameter.GetCustomAttributes<LuaCanBeNull>().Any();
+                sb.AppendLine($"---@param {parameter.Name} {Program.GetLuaType(pType, fallback: fallbackType, nullable: isNullable)}");
             }
 
             sb.AppendLine($"---@return {Name}");
@@ -141,7 +143,7 @@ public class BasicType : LuaType
             {
                 var pType = parameter.GetCustomAttribute<LuaCustomType>()?.Target ?? parameter.ParameterType;
                 bool isNullable = parameter.HasDefaultValue && parameter.DefaultValue == null ||
-                          Nullable.GetUnderlyingType(pType) != null;
+                          Nullable.GetUnderlyingType(pType) != null || parameter.GetCustomAttributes<LuaCanBeNull>().Any();
 
                 var luaType = Program.GetLuaType(pType, false, typeof(string), isNullable);
 
