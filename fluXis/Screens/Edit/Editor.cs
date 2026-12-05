@@ -41,6 +41,12 @@ using fluXis.Overlay.Notifications.Tasks;
 using fluXis.Overlay.Wiki;
 using fluXis.Screens.Edit.Actions;
 using fluXis.Screens.Edit.Input;
+using fluXis.Screens.Edit.Menus;
+using fluXis.Screens.Edit.Menus.Charting;
+using fluXis.Screens.Edit.Menus.Contexts;
+using fluXis.Screens.Edit.Menus.Setup;
+using fluXis.Screens.Edit.Menus.Storyboard;
+using fluXis.Screens.Edit.Menus.Verify;
 using fluXis.Screens.Edit.Modding;
 using fluXis.Screens.Edit.Tabs;
 using fluXis.Screens.Edit.Tabs.Charting;
@@ -185,6 +191,10 @@ public partial class Editor : FluXisScreen, IKeyBindingHandler<FluXisGlobalKeybi
 
     private Bindable<bool> autosave;
 
+    private EditorMenuBar editorMenuBar;
+    private FileMenuContext fileMenuCtx;
+    private EditorMenuContext menuCtx;
+
     public Editor(EditorLoader loader, RealmMap realmMap = null, [CanBeNull] PlayableMap map = null)
     {
         this.loader = loader;
@@ -279,6 +289,81 @@ public partial class Editor : FluXisScreen, IKeyBindingHandler<FluXisGlobalKeybi
 
         verifyTab = tabList.OfType<VerifyTab>().First();
 
+        fileMenuCtx = new FileMenuContext(
+            createNewDiff,
+            () => save(),
+            export,
+            startUpload,
+            submitToQueue,
+            openFolder,
+            tryExit,
+            exportNotes,
+            importNotes,
+            () => canSave,
+            autosave
+        );
+        var editMenuCtx = new EditMenuContext(
+            Undo: actionStack.Undo,
+            Redo: actionStack.Redo,
+            CanUndo: () => actionStack.CanUndo,
+            CanRedo: () => actionStack.CanRedo,
+            Copy: () => ChartingContainer?.Copy(),
+            Cut: () => ChartingContainer?.Copy(true),
+            Paste: () => ChartingContainer?.Paste(),
+            ApplyOffset: applyOffset,
+            FlipSelection: () => ChartingContainer?.FlipSelection(),
+            ShuffleSelection: () => ChartingContainer?.ShuffleSelection(),
+            ApplyGroupToSelection: () => ChartingContainer?.ApplyGroupToSelection(),
+            ReSnapAll: () => ChartingContainer?.ReSnapAll(),
+            SelectAll: () => ChartingContainer?.BlueprintContainer.SelectAll(),
+            DeleteSelected: () => ChartingContainer?.BlueprintContainer.SelectionHandler.DeleteSelected(),
+            ShowKeymap: () => keymapOverlay.Show(),
+            HasSelection: () => ChartingContainer?.BlueprintContainer.SelectionHandler.SelectedObjects.Any() ?? false,
+            SelectedAny: () => ChartingContainer?.SelectedAny ?? false
+        );
+        var viewMenuCtx = new ViewMenuContext(
+            BackgroundDim: BindableBackgroundDim,
+            BackgroundBlur: BindableBackgroundBlur,
+            WaveformOpacity: settings.WaveformOpacity,
+            ApplyZoomToPreview: settings.ApplyZoomToPreview,
+            CompactSidebar: config.GetBindable<bool>(FluXisSetting.EditorCompactMode),
+            ShowPlayfieldIndices: settings.ShowPlayfieldIndices,
+            ShowModViewToggle: experiments.Get<bool>(ExperimentConfig.ModView),
+            ToggleModView: () => modding.Toggle(),
+            IsModViewActive: () => modding.IsActive
+        );
+        var timingMenuCtx = new TimingMenuContext();
+        var audioMenuCtx = new AudioMenuContext(
+            ToggleLowPass: () =>
+            {
+                lowPassEnabled = !lowPassEnabled;
+                lowPass.CutoffTo(lowPassEnabled ? AudioFilter.MIN : AudioFilter.MAX, 400);
+            },
+            IsLowPassEnabled: () => lowPassEnabled,
+            ToggleHighPass: () =>
+            {
+                highPassEnabled = !highPassEnabled;
+                highPass.CutoffTo(highPassEnabled ? 300 : 0, 400);
+            },
+            IsHighPassEnabled: () => highPassEnabled
+        );
+
+        menuCtx = new EditorMenuContext(
+            Edit: editMenuCtx,
+            View: viewMenuCtx,
+            Timing: timingMenuCtx,
+            Audio: audioMenuCtx
+        );
+
+        editorMenuBar = new EditorMenuBar
+        {
+            Items =
+            [
+                .. new EditorFileMenuGroup(dependencies, loader, fileMenuCtx),
+                new MenuActionItem("Wiki", Phosphor.Bold.Book, openHelp)
+            ]
+        };
+
         InternalChild = keybinds.WithChildren(new Drawable[]
         {
             lowPass = new AudioFilter(audioManager.TrackMixer),
@@ -311,114 +396,7 @@ public partial class Editor : FluXisScreen, IKeyBindingHandler<FluXisGlobalKeybi
                             }
                         },
                         new EditorModdingOverlay(),
-                        new EditorMenuBar
-                        {
-                            Items = new FluXisMenuItem[]
-                            {
-                                new MenuExpandItem("File", Phosphor.Bold.File, new FluXisMenuItem[]
-                                {
-                                    new MenuActionItem("Save", Phosphor.Bold.FloppyDisk, () => save()) { IsEnabled = () => HasUnsavedChanges },
-                                    new MenuToggleItem("Auto Save", Phosphor.Bold.FloppyDisk, autosave),
-                                    new MenuSpacerItem(),
-                                    new MenuActionItem("Create new difficulty...", Phosphor.Bold.Plus, () => panels.Content = new EditorDifficultyCreationPanel
-                                    {
-                                        OnCreate = createNewDiff
-                                    }) { IsEnabled = () => canSave },
-                                    new MenuActionItem("Switch to difficulty", Phosphor.Bold.ArrowsLeftRight, () => { })
-                                    {
-                                        IsEnabled = () => EditorMap.MapSet.Maps.Count > 1,
-                                        Items = EditorMap.MapSet.Maps.Where(x => x.ID != EditorMap.RealmMap.ID)
-                                                         .Select(x => new MenuActionItem(x.Difficulty, Phosphor.Bold.Circle, () => loader.SwitchTo(x))).ToList()
-                                    },
-                                    new MenuActionItem("Delete difficulty...", Phosphor.Bold.Trash, () =>
-                                    {
-                                        panels.Content = new ConfirmDeletionPanel(() =>
-                                        {
-                                            // delete diff
-                                            mapStore.DeleteDifficulty(EditorMap.MapSet, EditorMap.RealmMap);
-
-                                            // requery mapset
-                                            var set = mapStore.GetFromGuid(EditorMap.MapSet.ID);
-
-                                            // switch to other diff
-                                            var other = set.Maps.FirstOrDefault(x => x.ID != EditorMap.RealmMap.ID);
-                                            loader.SwitchTo(other);
-                                        }, itemName: "difficulty");
-                                    })
-                                    {
-                                        IsEnabled = () => EditorMap.MapSet.Maps.Count > 1 && canSave
-                                    },
-                                    new MenuSpacerItem(),
-                                    new MenuActionItem("Export", Phosphor.Bold.Package, export),
-                                    new MenuActionItem("Upload...", Phosphor.Bold.Upload, startUpload) { IsEnabled = () => canSave && api.IsLoggedIn },
-                                    new MenuActionItem("Submit to Queue...", Phosphor.Bold.Upload, submitToQueue) { IsEnabled = () => EditorMap.MapSet.OnlineID > 0 && api.IsLoggedIn },
-                                    new MenuSpacerItem(),
-                                    new MenuActionItem("Open Song Folder", Phosphor.Bold.FolderOpen, openFolder),
-                                    experiments.Get<bool>(ExperimentConfig.LrcFeatures) ? new MenuActionItem("Export notes as .lrc", Phosphor.Bold.List, exportNotes) : null,
-                                    experiments.Get<bool>(ExperimentConfig.LrcFeatures) ? new MenuActionItem("Import .lrc as notes", Phosphor.Bold.List, importNotes) : null,
-                                    new MenuSpacerItem(),
-                                    new MenuActionItem("Exit", Phosphor.Bold.DoorOpen, MenuItemType.Dangerous, tryExit)
-                                }.Where(x => x != null)),
-                                new MenuExpandItem("Edit", Phosphor.Bold.PencilSimple, new FluXisMenuItem[]
-                                {
-                                    new MenuActionItem("Undo", Phosphor.Bold.ArrowCounterClockwise, actionStack.Undo) { IsEnabled = () => actionStack.CanUndo },
-                                    new MenuActionItem("Redo", Phosphor.Bold.ArrowClockwise, actionStack.Redo) { IsEnabled = () => actionStack.CanRedo },
-                                    new MenuSpacerItem(),
-                                    new MenuActionItem("Copy", Phosphor.Bold.Copy, () => ChartingContainer?.Copy())
-                                        { IsEnabled = () => ChartingContainer?.BlueprintContainer.SelectionHandler.SelectedObjects.Any() ?? false },
-                                    new MenuActionItem("Cut", Phosphor.Bold.Scissors, () => ChartingContainer?.Copy(true))
-                                        { IsEnabled = () => ChartingContainer?.BlueprintContainer.SelectionHandler.SelectedObjects.Any() ?? false },
-                                    new MenuActionItem("Paste", Phosphor.Bold.Clipboard, () => ChartingContainer?.Paste()),
-                                    new MenuSpacerItem(),
-                                    new MenuActionItem("Apply Offset...", Phosphor.Bold.Clock, applyOffset),
-                                    new MenuActionItem(
-                                        "Flip Selection",
-                                        Phosphor.Bold.ArrowsHorizontal,
-                                        () => ChartingContainer?.FlipSelection()
-                                    ) { IsEnabled = () => ChartingContainer?.SelectedAny ?? false },
-                                    new MenuActionItem(
-                                        "Shuffle Selection",
-                                        Phosphor.Bold.ShuffleAngular,
-                                        () => ChartingContainer?.ShuffleSelection()
-                                    ) { IsEnabled = () => ChartingContainer?.SelectedAny ?? false },
-                                    new MenuActionItem(
-                                        "Apply Group to Selection",
-                                        Phosphor.Bold.ShuffleAngular,
-                                        () => ChartingContainer?.ApplyGroupToSelection()
-                                    ) { IsEnabled = () => ChartingContainer?.SelectedAny ?? false },
-                                    new MenuActionItem("Re-snap all notes", Phosphor.Bold.ArrowsClockwise, () => ChartingContainer?.ReSnapAll()),
-                                    new MenuSpacerItem(),
-                                    new MenuActionItem("Select all", Phosphor.Bold.SelectionAll, () => ChartingContainer?.BlueprintContainer.SelectAll()),
-                                    new MenuActionItem("Delete", Phosphor.Bold.Trash, () => ChartingContainer?.BlueprintContainer.SelectionHandler.DeleteSelected()),
-                                    new MenuSpacerItem(),
-                                    new MenuActionItem("Editor Keymap...", Phosphor.Bold.Keyboard, () => keymapOverlay.Show())
-                                }),
-                                new MenuExpandItem("View", Phosphor.Bold.Eye, createView()),
-                                new MenuExpandItem("Timing", Phosphor.Bold.Clock, new FluXisMenuItem[]
-                                {
-                                    new MenuActionItem("Set preview point to current time", Phosphor.Bold.Timer, () =>
-                                    {
-                                        EditorMap.Playable.PreviewTime
-                                            = EditorMap.RealmMap.Metadata.PreviewTime
-                                                = (int)EditorClock.CurrentTime;
-                                    })
-                                }),
-                                new MenuExpandItem("Audio", Phosphor.Bold.SpeakerHigh, new FluXisMenuItem[]
-                                {
-                                    new MenuToggleItem("Enable Low Pass filter", Phosphor.Bold.CaretDown, () =>
-                                    {
-                                        lowPassEnabled = !lowPassEnabled;
-                                        lowPass.CutoffTo(lowPassEnabled ? AudioFilter.MIN : AudioFilter.MAX, 400);
-                                    }, () => lowPassEnabled),
-                                    new MenuToggleItem("Enable High Pass filter", Phosphor.Bold.CaretUp, () =>
-                                    {
-                                        highPassEnabled = !highPassEnabled;
-                                        highPass.CutoffTo(highPassEnabled ? 300 : 0, 400);
-                                    }, () => highPassEnabled)
-                                }),
-                                new MenuActionItem("Wiki", Phosphor.Bold.Book, openHelp)
-                            }
-                        },
+                        editorMenuBar,
                         new EditorTabSwitcher
                         {
                             ChildrenEnumerable = tabs.Select(x => new EditorTabSwitcherButton(x.Icon, x.TabName, () => changeTab(tabs.IndexOf(x))))
@@ -436,34 +414,6 @@ public partial class Editor : FluXisScreen, IKeyBindingHandler<FluXisGlobalKeybi
                 Size = Vector2.Zero // not needed but might be helpful not to take space in the inspector
             })
         });
-
-        return;
-
-        FluXisMenuItem[] createView()
-        {
-            var list = new List<FluXisMenuItem>
-            {
-                new MenuExpandItem("Background Dim", Phosphor.Bold.Image, createPercentItems(() => BindableBackgroundDim.Value, v => BindableBackgroundDim.Value = v)),
-                new MenuExpandItem("Background Blur", Phosphor.Bold.Aperture, createPercentItems(() => BindableBackgroundBlur.Value, v => BindableBackgroundBlur.Value = v)),
-                new MenuSpacerItem(),
-                new MenuExpandItem("Waveform opacity", Phosphor.Bold.Waveform, createPercentItems(() => settings.WaveformOpacity.Value, v => settings.WaveformOpacity.Value = v)),
-                new MenuSpacerItem(),
-                new MenuToggleItem("Apply Zoom to Preview", Phosphor.Bold.MagnifyingGlass, settings.ApplyZoomToPreview),
-                new MenuToggleItem("Compact Sidebar", Phosphor.Bold.ArrowsInLineVertical, config.GetBindable<bool>(FluXisSetting.EditorCompactMode)),
-                new MenuToggleItem("Show Playfield Indices", Phosphor.Bold.ListNumbers, settings.ShowPlayfieldIndices),
-            };
-
-            if (experiments.Get<bool>(ExperimentConfig.ModView))
-                list.Add(new MenuToggleItem("Toggle ModView", Phosphor.Bold.PencilSimple, () => modding.Toggle(), () => modding.IsActive));
-
-            return list.ToArray();
-        }
-    }
-
-    private FluXisMenuItem[] createPercentItems(Func<float> get, Action<float> set)
-    {
-        float[] values = { 0, .2f, .4f, .6f, .8f, 1 };
-        return values.Select(x => new MenuToggleItem($"{x * 100:0}%", Phosphor.Bold.Percent, () => set(x), () => Math.Abs(get() - x) < .01f)).ToArray<FluXisMenuItem>();
     }
 
     private void updateStateHash()
@@ -589,6 +539,8 @@ public partial class Editor : FluXisScreen, IKeyBindingHandler<FluXisGlobalKeybi
         if (currentTab >= tabs.Count)
             currentTab = tabs.Count - 1;
 
+        updateMenuBar();
+
         for (var i = 0; i < tabs.Children.Count; i++)
         {
             var tab = tabs.Children[i];
@@ -598,6 +550,27 @@ public partial class Editor : FluXisScreen, IKeyBindingHandler<FluXisGlobalKeybi
             else
                 tab.Hide();
         }
+    }
+
+    private void updateMenuBar()
+    {
+        FluXisMenuItem[] tabItems = tabs.Children[currentTab] switch
+        {
+            ChartingTab => [.. new ChartingTabMenuGroup(dependencies, menuCtx)],
+            SetupTab => [.. new SetupTabMenuGroup(dependencies, menuCtx)],
+            StoryboardTab => [.. new StoryboardTabMenuGroup(dependencies, menuCtx)],
+            VerifyTab => [.. new VerifyTabMenuGroup(dependencies, menuCtx)],
+            _ => []
+        };
+
+        editorMenuBar.Items =
+        [
+            .. new EditorFileMenuGroup(dependencies, loader, fileMenuCtx),
+            .. tabItems,
+            // It would be great if we had wiki pages dedicated to each tab...
+            // If you're from the future please override this menu's action in each menu group.. or just update openHelp
+            new MenuActionItem("Wiki", Phosphor.Bold.Book, openHelp)
+        ];
     }
 
     private void openHelp()
