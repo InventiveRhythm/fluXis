@@ -1,12 +1,14 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Text;
 using System.Threading.Tasks;
 using fluXis.Database.Maps;
 using fluXis.Graphics;
 using fluXis.Graphics.Sprites.Icons;
 using fluXis.Online.API.Models.Users;
 using fluXis.Online.API.Requests.Scores;
+using fluXis.Online.API.Requests.Upload;
 using fluXis.Online.Fluxel;
 using fluXis.Overlay.Notifications;
 using fluXis.Replays;
@@ -87,14 +89,21 @@ public partial class ScoreSubmissionCapability : Component, IEndingCapability
 
                 if (canBeUploaded)
                 {
-                    var request = new ScoreSubmitRequest(score, Screen.Mods, replay, Screen.Map.ChartHash, Screen.Map.EventsHash, Screen.Map.StoryboardHash, ticket);
-                    screen.SubmitRequest = request;
-                    api.PerformRequest(request);
+                    var replayBytes = Encoding.UTF8.GetBytes(replay.Serialize());
+                    var replayRequest = new AssetUploadRequest("replay", replayBytes);
+                    api.PerformRequest(replayRequest);
 
-                    var resData = request.Response?.Data;
+                    if (replayRequest.IsSuccessful && !string.IsNullOrWhiteSpace(replayRequest.Response.Data))
+                    {
+                        var request = new ScoreSubmitRequest(score, Screen.Mods, replayRequest.Response.Data, Screen.Map.ChartHash, Screen.Map.EventsHash, Screen.Map.StoryboardHash, ticket);
+                        screen.SubmitRequest = request;
+                        api.PerformRequest(request);
 
-                    if (request.IsSuccessful && resData?.Score != null)
-                        scores.UpdateOnlineID(id, resData.Score.ID);
+                        var resData = request.Response?.Data;
+
+                        if (request.IsSuccessful && resData?.Score != null)
+                            scores.UpdateOnlineID(id, resData.Score.ID);
+                    }
                 }
             }
 

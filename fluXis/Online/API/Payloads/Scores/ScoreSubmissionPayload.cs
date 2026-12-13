@@ -1,5 +1,5 @@
 ﻿using System.Collections.Generic;
-using fluXis.Replays;
+using System.ComponentModel.DataAnnotations;
 using fluXis.Scoring.Enums;
 using Newtonsoft.Json;
 using rhym;
@@ -26,8 +26,9 @@ public class ScoreSubmissionPayload
     [JsonProperty("players")]
     public List<Player> Scores { get; set; }
 
-    [JsonProperty("replay")]
-    public Replay Replay { get; set; }
+    [JsonProperty("replay-key")]
+    [StringLength(32), Required]
+    public string Replay { get; set; } = string.Empty;
 
     public class Player
     {
