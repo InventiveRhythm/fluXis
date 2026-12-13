@@ -7,6 +7,7 @@ public class AssetUploadRequest : APIRequest<string>
 {
     protected override string Path => $"/uploads/assets/{type}";
     protected override HttpMethod Method => HttpMethod.Post;
+    protected override string ContentType => string.Empty;
 
     // ReSharper disable once ReplaceWithFieldKeyword // <- this is stupid
     private readonly string type;
