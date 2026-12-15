@@ -1,4 +1,6 @@
-﻿using System.Reflection;
+﻿using System;
+using System.Linq;
+using System.Reflection;
 using System.Text;
 using fluXis.Scripting;
 using fluXis.Scripting.Attributes;
@@ -143,7 +145,7 @@ public class BasicType : LuaType
             {
                 var pType = parameter.GetCustomAttribute<LuaCustomType>()?.Target ?? parameter.ParameterType;
                 bool isNullable = parameter.HasDefaultValue && parameter.DefaultValue == null ||
-                          Nullable.GetUnderlyingType(pType) != null || parameter.GetCustomAttributes<LuaCanBeNull>().Any();
+                                  Nullable.GetUnderlyingType(pType) != null || parameter.GetCustomAttributes<LuaCanBeNull>().Any();
 
                 var luaType = Program.GetLuaType(pType, false, typeof(string), isNullable);
 

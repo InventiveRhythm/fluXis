@@ -1,4 +1,6 @@
-﻿using System.Text;
+﻿using System;
+using System.Linq;
+using System.Text;
 using fluXis.Scripting.Attributes;
 
 namespace LuaDefinitionMaker;
