@@ -39,8 +39,9 @@ public class StoryboardAnimation : ITimedObject, IHasDuration, IHasEasing, IHasS
     /// <summary>
     /// Whether to override the start value
     /// </summary>
-    [JsonProperty("use-start", DefaultValueHandling = DefaultValueHandling.Ignore)]
-    public bool UseStartValue { get; set; } = true;
+    [JsonProperty("use-start", DefaultValueHandling = DefaultValueHandling.Populate)]
+    [DefaultValue(true)]
+    public bool UseStartValue { get; set; }
 
     /// <summary>
     /// The type of the animation.
@@ -95,6 +96,7 @@ public class StoryboardAnimation : ITimedObject, IHasDuration, IHasEasing, IHasS
         Duration = Duration,
         Easing = Easing,
         Type = Type,
+        UseStartValue = UseStartValue,
         StartValue = StartValue,
         ValueEnd = ValueEnd
     };

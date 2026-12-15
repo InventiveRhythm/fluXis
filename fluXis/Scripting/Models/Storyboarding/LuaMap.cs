@@ -40,7 +40,7 @@ public class LuaMap : ILuaModel
     /// 'Normal' HitObjectType will also give long notes not just normal notes.
     /// </summary>
     [LuaMember(Name = "NotesInRange")]
-    public LuaTable GetNotesInRange(double startTime, double endTime, /*[LuaCustomType(typeof(HitObjectType?))]*/ string? type = null)
+    public LuaTable GetNotesInRange(double startTime, double endTime, [LuaCanBeNull] /*[LuaCustomType(typeof(HitObjectType?))]*/ string? type = null)
     {
         if (type == "Normal") type = "Note";
 
