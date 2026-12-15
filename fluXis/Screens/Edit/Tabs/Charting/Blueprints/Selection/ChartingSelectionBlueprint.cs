@@ -9,6 +9,7 @@ using fluXis.Screens.Edit.Actions;
 using fluXis.Screens.Edit.Actions.Generic;
 using fluXis.Screens.Edit.Blueprints.Selection;
 using fluXis.Screens.Edit.Tabs.Charting.Playfield;
+using fluXis.Screens.Edit.Tabs.Charting.Points.Entries;
 using osu.Framework.Allocation;
 using osu.Framework.Audio.Sample;
 using osu.Framework.Graphics;
@@ -168,7 +169,21 @@ public partial class ChartingSelectionBlueprint : SelectionBlueprint<ITimedObjec
         if (e.ShiftPressed && e.Button == MouseButton.Left)
         {
             ChartingContainer.BlueprintContainer.SelectionHandler.DeselectAll();
-            ChartingContainer.Sidebar.ShowPoint(Object);
+
+            if (Object is HitObject h)
+            {
+                ChartingContainer.Sidebar.ShowPointSettings(GenericPointListEntry<HitObject>.CreateDefaultEntries(
+                    Object.GetType().Name,
+                    Object, Map,
+                    () =>
+                    {
+                        actions.Add(new ObjectRemoveAction<HitObject>([h]));
+                        ChartingContainer.Sidebar.Close();
+                    }));
+            }
+            else
+                ChartingContainer.Sidebar.ShowPoint(Object);
+
             Select();
             return true;
         }
