@@ -26,7 +26,7 @@ public class LuaAudioAnalyzer : ILuaModel
         double startTime,
         double endTime,
         double interval,
-        int? amplitudeCount = AudioAnalyzer.FFT_BINS,
+        [LuaCanBeNull] int? amplitudeCount = AudioAnalyzer.FFT_BINS,
         FFTParameters? parameters = null
     )
         => analyzer?.GetAmplitudes(

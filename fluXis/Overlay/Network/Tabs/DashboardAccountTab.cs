@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Threading.Tasks;
 using fluXis.Audio;
 using fluXis.Graphics.Containers;
 using fluXis.Graphics.Sprites.Icons;
@@ -18,6 +20,7 @@ using fluXis.Online.API.Models.Users;
 using fluXis.Online.API.Payloads;
 using fluXis.Online.API.Payloads.Users;
 using fluXis.Online.API.Requests;
+using fluXis.Online.API.Requests.Upload;
 using fluXis.Online.API.Requests.Users;
 using fluXis.Online.Drawables.Images;
 using fluXis.Online.Fluxel;
@@ -25,6 +28,7 @@ using fluXis.Overlay.Network.Tabs.Account;
 using fluXis.Overlay.Notifications;
 using fluXis.Overlay.Notifications.Tasks;
 using fluXis.Screens.Edit.Tabs.Setup.Entries;
+using fluXis.Utils;
 using osu.Framework.Allocation;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
@@ -69,6 +73,8 @@ public partial class DashboardAccountTab : DashboardTab
 
     private bool hasUnsavedChanges;
     private bool saving;
+
+    private readonly Dictionary<string, string> uploadCache = [];
 
     [BackgroundDependencyLoader]
     private void load()
@@ -181,7 +187,7 @@ public partial class DashboardAccountTab : DashboardTab
                                 samples.Click();
                                 panels.Content = new FileSelect
                                 {
-                                    OnFileSelected = file => uploadImage(file, false),
+                                    OnFileSelected = file => _ = uploadImage(file, false),
                                     AllowedExtensions = user.IsSupporter ? FluXisGame.SUPPORTER_PROFILE_ASSET_EXTENSIONS : FluXisGame.PROFILE_ASSET_EXTENSIONS
                                 };
                             }
@@ -212,7 +218,7 @@ public partial class DashboardAccountTab : DashboardTab
                                 samples.Click();
                                 panels.Content = new FileSelect
                                 {
-                                    OnFileSelected = file => uploadImage(file, true),
+                                    OnFileSelected = file => _ = uploadImage(file, true),
                                     AllowedExtensions = user.IsSupporter ? FluXisGame.SUPPORTER_PROFILE_ASSET_EXTENSIONS : FluXisGame.PROFILE_ASSET_EXTENSIONS
                                 };
                             }
@@ -327,7 +333,7 @@ public partial class DashboardAccountTab : DashboardTab
         string? getValue(string? original, string? val) => val == original ? null : val;
     }
 
-    private void uploadImage(FileInfo file, bool banner)
+    private async Task uploadImage(FileInfo file, bool banner)
     {
         var notification = new TaskNotificationData
         {
@@ -335,43 +341,60 @@ public partial class DashboardAccountTab : DashboardTab
             TextWorking = "Uploading..."
         };
 
-        notifications.AddTask(notification);
+        Schedule(() => notifications.AddTask(notification));
+        var bytes = await File.ReadAllBytesAsync(file.FullName);
+        var hash = MapUtils.GetHash(bytes);
 
-        var bytes = File.ReadAllBytes(file.FullName);
-        var b64 = Convert.ToBase64String(bytes);
+        if (!uploadCache.TryGetValue(hash, out var key))
+        {
+            var aur = new AssetUploadRequest("profile", bytes);
+            aur.Progress += progress;
+            await api.PerformRequestAsync(aur);
+
+            if (!aur.IsSuccessful)
+            {
+                fail(aur.FailReason);
+                return;
+            }
+
+            key = aur.Response.Data;
+            uploadCache[hash] = key;
+        }
 
         var parameters = new UserProfileUpdatePayload();
-
-        if (banner)
-            parameters.Banner = b64;
-        else
-            parameters.Avatar = b64;
+        if (banner) parameters.Banner = key;
+        else parameters.Avatar = key;
 
         var req = new UserProfileUpdateRequest(user.ID, parameters);
-        req.Progress += (cur, max) =>
+        req.Progress += progress;
+        await api.PerformRequestAsync(req);
+
+        if (!req.IsSuccessful)
+        {
+            fail(req.FailReason);
+            return;
+        }
+
+        uploadCache.Remove(hash);
+
+        Schedule(() =>
+        {
+            if (banner) users.TriggerBannerUpdate(user.ID, req.Response.Data.BannerHash);
+            else users.TriggerAvatarUpdate(user.ID, req.Response.Data.AvatarHash);
+        });
+
+        void progress(long cur, long max) => Schedule(() =>
         {
             var prog = cur / (float)max;
             notification.Progress = prog;
             notification.State = prog >= 1 ? LoadingState.UnknownProgress : LoadingState.Working;
-        };
+        });
 
-        req.Failure += ex =>
+        void fail(Exception? ex) => Schedule(() =>
         {
-            notification.TextFailed = ex.Message;
+            notification.TextFailed = ex?.Message ?? "something happened. we don't know.";
             notification.State = LoadingState.Failed;
-        };
-
-        req.Success += res =>
-        {
-            if (banner)
-                users.TriggerBannerUpdate(user.ID, res.Data.BannerHash);
-            else
-                users.TriggerAvatarUpdate(user.ID, res.Data.AvatarHash);
-
-            notification.State = LoadingState.Complete;
-        };
-
-        api.PerformRequestAsync(req);
+        });
     }
 
     private void reset()

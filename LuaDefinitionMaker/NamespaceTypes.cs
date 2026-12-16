@@ -1,3 +1,6 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Text;
@@ -23,7 +26,7 @@ public class NamespaceTypes : LuaType
             !t.IsNested &&
             t.GetCustomAttribute<CompilerGeneratedAttribute>() == null &&
             !t.Name.Contains('<') &&
-            namespaces.Contains(t.Namespace) &&
+            Enumerable.Contains(namespaces, t.Namespace) &&
             (t.IsClass || t is { IsValueType: true, IsPrimitive: false, IsEnum: false })
         );
         this.namespaces = namespaces;

@@ -65,10 +65,11 @@ public partial class ChartingContainer : EditorTabContainer, IKeyBindingHandler<
     public Bindable<string> CurrentHitSound { get; } = new($"{HitSamples.DEFAULT_PREFIX}normal");
 
     private DependencyContainer dependencies;
-    private bool recordingInput;
-
     private ToolboxHitsoundCategory toolboxHitsounds;
     private PointsSidebar sidebar;
+
+    private float scrollAccumulation;
+    private float playfieldOrigin => Map.RealmMap.KeyCount / 2f * -EditorHitObjectContainer.NOTEWIDTH;
 
     private SpriteStack<BlurableBackground> backgrounds;
     private Box backgroundDim;
@@ -106,7 +107,7 @@ public partial class ChartingContainer : EditorTabContainer, IKeyBindingHandler<
 
         Playfield = new EditorPlayfield
         {
-            X = Map.RealmMap.KeyCount / 2f * -EditorHitObjectContainer.NOTEWIDTH
+            X = playfieldOrigin
         };
 
         dependencies.Cache(this);
@@ -188,13 +189,6 @@ public partial class ChartingContainer : EditorTabContainer, IKeyBindingHandler<
 
         switch (e.Key)
         {
-            case >= Key.Number1 and <= Key.Number9 when recordingInput && !e.ControlPressed:
-            {
-                var index = e.Key - Key.Number1;
-                placeNote(index + 1);
-                return true;
-            }
-
             case >= Key.Number1 and <= Key.Number9 when !e.ControlPressed:
             {
                 var index = e.Key - Key.Number1;
@@ -202,18 +196,6 @@ public partial class ChartingContainer : EditorTabContainer, IKeyBindingHandler<
                 if (index >= Tools.Count) return false;
 
                 BlueprintContainer.CurrentTool = Tools[index];
-                return true;
-            }
-
-            case Key.R when e.ControlPressed:
-            {
-                recordingInput = !recordingInput;
-
-                if (recordingInput)
-                    notifications.SendSmallText("Recording input.", Phosphor.Bold.Check);
-                else
-                    notifications.SendSmallText("Stopped recording input.", Phosphor.Bold.X);
-
                 return true;
             }
 
@@ -288,34 +270,29 @@ public partial class ChartingContainer : EditorTabContainer, IKeyBindingHandler<
         didMove = false;
     }
 
-    private void placeNote(int lane)
-    {
-        if (lane > Map.RealmMap.KeyCount)
-            return;
-
-        var time = EditorClock.CurrentTime;
-        var snapped = snaps.SnapTime(time);
-
-        var tp = Map.Playable.GetTimingPoint(time);
-        var increase = tp.Signature * tp.MsPerBeat / (4 * settings.SnapDivisor);
-        var next = snaps.SnapTime(time + increase);
-
-        // take the closest snap
-        time = Math.Abs(time - snapped) < Math.Abs(time - next) ? snapped : next;
-
-        // TODO
-        /*var note = new Note
-        {
-            Time = time,
-            Sample = CurrentHitSound.Value,
-            Lane = lane
-        };
-
-        ActionStack.Add(new ObjectPlaceAction<HitObject>(note));*/
-    }
-
     protected override IReadOnlyDependencyContainer CreateChildDependencies(IReadOnlyDependencyContainer parent)
         => dependencies = new DependencyContainer(base.CreateChildDependencies(parent));
+
+    public override void ScrollHorizontallyAction(int direction, float delta)
+    {
+        if (scrollAccumulation != 0 && Math.Sign(scrollAccumulation) != direction)
+            scrollAccumulation = direction * (1 - Math.Abs(scrollAccumulation));
+
+        scrollAccumulation += -delta;
+
+        // TODO:
+        // Playfield currently has constant lanes regardless of key count
+        // Change this if that's no longer the case
+        float playfieldSize = Playfield.HitObjectContainer.ScaledNoteWidth * 24;
+
+        while (Math.Abs(scrollAccumulation) >= 1)
+        {
+            float newX = Playfield.X - (scrollAccumulation * 200f * (float)settings.Zoom);
+            float clamped = Math.Clamp(newX, playfieldOrigin - playfieldSize, playfieldOrigin);
+            Playfield.MoveToX(clamped, 250, Easing.Out);
+            scrollAccumulation = scrollAccumulation < 0 ? Math.Min(0, scrollAccumulation + 1) : Math.Max(0, scrollAccumulation - 1);
+        }
+    }
 
     public override bool OnPressed(KeyBindingPressEvent<EditorKeybinding> e)
     {

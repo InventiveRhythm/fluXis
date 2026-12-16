@@ -64,8 +64,8 @@ public abstract partial class PointsSidebar : ExpandingContainer, IKeyBindingHan
             pointsList = CreatePointsList().With(l =>
             {
                 l.Alpha = 0;
-                l.ShowSettings = showPointSettings;
-                l.RequestClose = close;
+                l.ShowSettings = ShowPointSettings;
+                l.RequestClose = Close;
             }),
             settingsWrapper = new ClickableContainer
             {
@@ -103,7 +103,7 @@ public abstract partial class PointsSidebar : ExpandingContainer, IKeyBindingHan
     {
         base.LoadComplete();
 
-        OnWrapperClick = close;
+        OnWrapperClick = Close;
         compactMode.BindValueChanged(compactChanged, true);
 
         Expanded.BindValueChanged(v =>
@@ -145,13 +145,14 @@ public abstract partial class PointsSidebar : ExpandingContainer, IKeyBindingHan
         pointsList.ShowPoint(obj);
     }
 
-    private void showPointSettings(IEnumerable<Drawable> drawables)
+    public void ShowPointSettings(IEnumerable<Drawable> drawables)
     {
         if (showingSettings)
-            close();
+            Close();
 
         showingSettings = true;
         Locked.Value = true;
+        Expanded.Value = true;
 
         settingsFlow.Clear();
         settingsFlow.AddRange(drawables);
@@ -160,7 +161,7 @@ public abstract partial class PointsSidebar : ExpandingContainer, IKeyBindingHan
         settingsWrapper.ScaleTo(1.1f).FadeInFromZero(200).ScaleTo(1, 400, Easing.OutQuint);
     }
 
-    private void close()
+    public void Close()
     {
         if (!showingSettings)
         {
@@ -195,7 +196,7 @@ public abstract partial class PointsSidebar : ExpandingContainer, IKeyBindingHan
         if (!showingSettings && !Expanded.Value)
             return false;
 
-        close();
+        Close();
         return true;
     }
 
@@ -207,7 +208,7 @@ public abstract partial class PointsSidebar : ExpandingContainer, IKeyBindingHan
                 return false;
 
             if (Expanded.Value)
-                close();
+                Close();
             else
                 Expanded.Value = true;
         }

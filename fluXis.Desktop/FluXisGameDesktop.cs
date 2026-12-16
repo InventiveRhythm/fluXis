@@ -4,9 +4,10 @@ using fluXis.Configuration;
 using fluXis.Desktop.Integration;
 using fluXis.Integration;
 using fluXis.IPC;
-using Midori.Utils.Extensions;
+using fluXis.Resources;
 using osu.Framework;
 using osu.Framework.Allocation;
+using osu.Framework.IO.Stores;
 using osu.Framework.Platform;
 
 namespace fluXis.Desktop;
@@ -47,6 +48,11 @@ public partial class FluXisGameDesktop : FluXisGame
             CreateComponentLoadTask(new LinuxMediaAdapter(), Add);
     }
 
+    protected override void RegisterResources()
+    {
+        Resources.AddStore(new DllResourceStore(FluXisResources.ResourceAssembly));
+    }
+
     protected override void LoadComplete()
     {
         base.LoadComplete();
@@ -57,7 +63,7 @@ public partial class FluXisGameDesktop : FluXisGame
         {
             var idx = args.IndexOf("--debug-join-multi");
             var id = args[idx + 1];
-            JoinMultiplayerRoom(id.ToIntInvariant(), "");
+            JoinMultiplayerRoom(id, "");
         }
 
         args.RemoveAll(a => a.StartsWith('-'));

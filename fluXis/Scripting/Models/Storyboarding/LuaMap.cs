@@ -66,7 +66,7 @@ public class LuaMap : ILuaModel
     [LuaMember(Name = "NotesInRange")]
     [LuaVersion(Until = 2)]
     [Obsolete("Use map:ObjectsInRange(...) instead")]
-    public LuaTable GetNotesInRangeLegacy(double startTime, double endTime, string? type = null)
+    public LuaTable GetNotesInRangeLegacy(double startTime, double endTime, [LuaCanBeNull] /*[LuaCustomType(typeof(HitObjectType?))]*/ string? type = null)
     {
         var objects = getInRange([.. map.ObjectsOfType<HitObject>()], startTime, endTime);
 

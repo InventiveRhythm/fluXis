@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using fluXis.Graphics.UserInterface.Color;
 using fluXis.Map.Structures.Bases;
@@ -25,14 +26,17 @@ public partial class GenericPointListEntry<T> : PointListEntry
     protected override Drawable[] CreateValueContent() => [.. Object.CreateSidebarInfo()];
 
     protected override IEnumerable<Drawable> CreateSettings()
-    {
-        yield return new EditorVariableTitle(Text, () => Delete());
+        => CreateDefaultEntries(Text, Object, Map, () => Delete());
 
-        var props = ObjectInspect.GetProperties(Object);
+    public static IEnumerable<Drawable> CreateDefaultEntries(string title, ITimedObject obj, EditorMap map, Action delete)
+    {
+        yield return new EditorVariableTitle(title, delete);
+
+        var props = ObjectInspect.GetProperties(obj);
 
         foreach (var prop in props)
         {
-            var draw = prop.CreateVariableControl(Object, Map);
+            var draw = prop.CreateVariableControl(obj, map);
             if (draw != null) yield return draw;
         }
     }

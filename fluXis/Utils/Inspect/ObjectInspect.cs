@@ -17,8 +17,8 @@ public static class ObjectInspect
     {
         var objType = obj.GetType();
 
-        /*if (cache.TryGetValue(objType, out var c))
-            return c;*/
+        if (cache.TryGetValue(objType, out var c))
+            return c;
 
         var props = objType.GetProperties(BindingFlags.Public | BindingFlags.Instance);
 

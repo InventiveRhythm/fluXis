@@ -266,7 +266,7 @@ public abstract class UserActivity
         private MultiplayerRoom room { get; }
 
         [JsonProperty("id")]
-        public long RoomID => room.RoomID;
+        public string RoomID => room.RoomID;
 
         public MultiLobby(MultiplayerRoom room)
         {
@@ -278,7 +278,7 @@ public abstract class UserActivity
             var rpc = base.CreateDiscord();
             rpc.Details = "In a multiplayer lobby";
             rpc.State = room.Name;
-            rpc.PartyID = room.RoomID;
+            rpc.PartyID = RoomID;
             rpc.PartySize = room.Participants.Count;
             rpc.PartyMax = Math.Max(8, room.Participants.Count * 2);
             return rpc;

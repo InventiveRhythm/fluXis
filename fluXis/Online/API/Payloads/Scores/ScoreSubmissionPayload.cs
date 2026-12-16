@@ -1,7 +1,8 @@
 ﻿using System.Collections.Generic;
-using fluXis.Replays;
+using System.ComponentModel.DataAnnotations;
 using fluXis.Scoring.Enums;
 using Newtonsoft.Json;
+using rhym;
 
 namespace fluXis.Online.API.Payloads.Scores;
 
@@ -25,8 +26,9 @@ public class ScoreSubmissionPayload
     [JsonProperty("players")]
     public List<Player> Scores { get; set; }
 
-    [JsonProperty("replay")]
-    public Replay Replay { get; set; }
+    [JsonProperty("replay-key")]
+    [StringLength(32), Required]
+    public string Replay { get; set; } = string.Empty;
 
     public class Player
     {
@@ -42,10 +44,10 @@ public class ScoreSubmissionPayload
 
     public class Result
     {
-        [JsonProperty("diff")]
-        public double Difference { get; set; }
+        [JsonProperty("judgement")]
+        public Judgement Judgement { get; set; }
 
         [JsonProperty("type")]
-        public ResultType Type { get; set; }
+        public ResourceLocation Type { get; set; }
     }
 }

@@ -1,4 +1,8 @@
-﻿using System.Diagnostics;
+﻿using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Text;
 using System.Xml;
@@ -162,7 +166,7 @@ internal class Program
 
         string fallbackType = getLuaTypeName(fallback) ?? fallback?.Name ?? type.Name;
         Warn($"Failed to find matching lua type for '{type.FullName}', using '{fallbackType}' as fallback.");
-        return fallbackType;
+        return nullable ? $"{fallbackType}?" : fallbackType;
     }
 
     private static string? getLuaTypeName(Type? type)

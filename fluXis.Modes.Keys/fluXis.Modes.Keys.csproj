@@ -1,0 +1,31 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Nuget">
+    <Title>fluXis//keys</Title>
+    <PackageId>InventiveRhythm.fluXis.Modes.Keys</PackageId>
+    <PackageReleaseNotes>Automated release.</PackageReleaseNotes>
+    <Description>A community-driven rhythm game with a focus on creativity and expression.</Description>
+    <PackageIcon>nuget-icon.png</PackageIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="../fluXis/nuget-icon.png" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\Samples\**\*"/>
+    <EmbeddedResource Include="Resources\Textures\**\*"/>
+    <EmbeddedResource Include="Resources\Tracks\**\*"/>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\fluXis\fluXis.csproj"/>
+  </ItemGroup>
+
+</Project>

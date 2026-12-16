@@ -216,10 +216,11 @@ public partial class Editor : FluXisScreen, IKeyBindingHandler<FluXisGlobalKeybi
         }
 
         EditorMap.Playable ??= new PlayableMap(
-            new NativeStorage(EditorMap.RealmMap.MapSet.GetPathForFile("")),
+            new NativeStorage(MapFiles.GetFullPath(EditorMap.RealmMap.MapSet.GetPathForFile(""))),
             $"{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}.rhym",
             new ResourceLocation("flux", "keys/4")
         ) { Creator = EditorMap.RealmMap.Metadata.Mapper };
+        EditorMap.RealmMap.FileName = EditorMap.Playable.FileName;
 
         // Set to latest api version to avoid starting at V1
         EditorMap.Playable.Storyboard ??= new Storyboard { Version = StoryboardApiVersion.LATEST };
@@ -965,6 +966,10 @@ public partial class Editor : FluXisScreen, IKeyBindingHandler<FluXisGlobalKeybi
                 container.OnLoadComplete += c => c.FadeInFromZero(400);
                 panels.Content = container;
             });
+
+            // TODO:
+            // this isn't implemented in the backend anymore.
+            // probably needs to be redone in a cleaner way
 
             // check for already uploaded maps
             // and ask if the user wants to replace that one instead

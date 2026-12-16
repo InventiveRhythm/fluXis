@@ -5,7 +5,6 @@ using System.Net.Http;
 using fluXis.Mods;
 using fluXis.Online.API.Payloads.Scores;
 using fluXis.Online.API.Responses.Scores;
-using fluXis.Replays;
 using fluXis.Scoring;
 using Midori.Utils;
 using osu.Framework.IO.Network;
@@ -19,13 +18,13 @@ public class ScoreSubmitRequest : APIRequest<ScoreSubmissionStats>
 
     private ScoreInfo score { get; }
     private List<IMod> mods { get; }
-    private Replay replay { get; }
+    private string replay { get; }
     private string mapHash { get; }
     private string effectHash { get; }
     private string storyboardHash { get; }
     private string ticket { get; }
 
-    public ScoreSubmitRequest(ScoreInfo score, List<IMod> mods, Replay replay, string hash, string eHash, string sHash, string ticket)
+    public ScoreSubmitRequest(ScoreInfo score, List<IMod> mods, string replay, string hash, string eHash, string sHash, string ticket)
     {
         if (score.HitResults is null)
             throw new InvalidOperationException();
@@ -45,8 +44,8 @@ public class ScoreSubmitRequest : APIRequest<ScoreSubmissionStats>
 
         var results = score.HitResults.Select(x => new ScoreSubmissionPayload.Result
         {
-            Difference = x.Difference,
-            Type = x.Type
+            Judgement = x.Judgement,
+            Type = x.ObjectType
         });
 
         var payload = new ScoreSubmissionPayload
