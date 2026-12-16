@@ -222,7 +222,8 @@ public partial class Editor : FluXisScreen, IKeyBindingHandler<FluXisGlobalKeybi
         ) { Creator = EditorMap.RealmMap.Metadata.Mapper };
         EditorMap.RealmMap.FileName = EditorMap.Playable.FileName;
 
-        EditorMap.Playable.Storyboard ??= new Storyboard { Version = Storyboard.LATEST_VERSION };
+        // Set to latest api version to avoid starting at V1
+        EditorMap.Playable.Storyboard ??= new Storyboard { Version = StoryboardApiVersion.LATEST };
 
         GameMode = modes.Find(EditorMap.Playable.Mode) ?? throw GameModeManager.FailedToLoadException();
         Format = modes.GetFormat(EditorMap.Playable.Storage, Path.GetExtension(EditorMap.Playable.FileName));

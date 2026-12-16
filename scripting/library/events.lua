@@ -38,6 +38,15 @@ ColorFadeEvent = {}
 ---@field endOpacity number
 FlashEvent = {}
 
+---@class HitSoundFade
+---@field time number The time at which the volume change should start.
+---@field lane number
+---@field hitSound string The sound to change the volume of.
+---@field volume number The volume to fade to.
+---@field duration number The duration of the fade.
+---@field easing number The easing function to use for the fade.
+HitSoundFade = {}
+
 ---@class LaneSwitchEvent
 ---@field time number
 ---@field lane number
@@ -76,6 +85,16 @@ NoteEvent = {}
 ---@field easing number
 PulseEvent = {}
 
+---@class ScrollVelocity
+---@field time number
+---@field lane number
+---@field group string
+---@field multiplier number
+---@field groups string[]
+---@deprecated
+---@field laneMask boolean[] (deprecated: Use ScrollVelocity.Groups instead.)
+ScrollVelocity = {}
+
 ---@class ShaderEvent
 ---@field time number
 ---@field lane number
@@ -86,7 +105,8 @@ PulseEvent = {}
 ---@field useStartValue boolean
 ---@field startParameters string
 ---@field endParameters string
----@field parameters string
+---@deprecated
+---@field parameters string (deprecated: Use EndParameters instead.)
 ShaderEvent = {}
 
 ---@class ShakeEvent
