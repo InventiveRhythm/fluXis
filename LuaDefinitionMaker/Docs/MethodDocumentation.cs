@@ -1,6 +1,4 @@
-﻿using System.Collections.Generic;
-
-namespace LuaDefinitionMaker.Docs;
+﻿namespace LuaDefinitionMaker.Docs;
 
 public class MethodDocumentation
 {
