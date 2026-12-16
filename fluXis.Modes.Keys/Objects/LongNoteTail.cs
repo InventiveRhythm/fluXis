@@ -1,7 +1,6 @@
 using fluXis.Map.Structures;
 using rhym;
 using fluXis.Scoring.Enums;
-using rhym;
 
 namespace fluXis.Modes.Keys.Objects;
 
