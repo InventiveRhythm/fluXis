@@ -49,6 +49,7 @@ public partial class ScrollVelocityEntry : PointListEntry
                 Map.Update(sv);
             }
         },
-        new EditorVariableLaneMask(Map, sv)
+        new EditorVariableLaneMask(Map, sv),
+        new EditorVariableScrollGroups(Map, sv)
     });
 }

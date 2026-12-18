@@ -33,7 +33,7 @@ public partial class EditorVariableLaneMask : EditorVariableBase
                 groups.Groups.Add($"${i + 1}");
         }
 
-        var bind = new BindableList<string>(groups.Groups);
+        var bind = new BindableList<string>(groups.Groups.FindAll(x => x.StartsWith('$')));
 
         var draws = new List<Drawable>();
         var cols = new List<Dimension>();
@@ -58,12 +58,8 @@ public partial class EditorVariableLaneMask : EditorVariableBase
 
                         var list = bind.ToList();
 
-                        // to save space, we can clear the list
-                        // since empty lists get applies to all lanes anyway
-                        if (list.Count == map.RealmMap.KeyCount && list.All(x => x.StartsWith('$')))
-                            list.Clear();
-
-                        groups.Groups = list;
+                        groups.Groups.RemoveAll(x => x.StartsWith('$'));
+                        groups.Groups.AddRange(list);
                     }
                 }
             });
