@@ -28,7 +28,7 @@ public class ShaderStrengthAttribute : Attribute
     /// </summary>
     public bool Single { get; set; } = false;
 
-    public ShaderStrengthAttribute(int index = 1)
+    public ShaderStrengthAttribute(int index = 0)
     {
         Index = index;
     }

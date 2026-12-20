@@ -1,7 +1,8 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using fluXis.Graphics.Shaders;
-using fluXis.Map.Structures.Events;
+using fluXis.Map.Structures.Events.Shaders;
 using osu.Framework.Allocation;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Utils;
@@ -33,47 +34,42 @@ public partial class PreviewShaderHandler : CompositeComponent
     private void handleGroup(ShaderType type, IEnumerable<ShaderEvent> events)
     {
         var container = ShaderStack.GetShader(type);
+        if (container == null) return;
 
-        if (container == null)
-            return;
-
+        var list = container.Strengths;
         var current = events.LastOrDefault(e => e.Time <= clock.CurrentTime);
 
         if (current == null)
         {
-            container.Strength = 0;
-            container.Strength2 = 0;
-            container.Strength3 = 0;
+            for (int i = 0; i < list.Count; i++) list[i] = 0;
             return;
         }
 
-        var endStrength = current.EndParameters.Strength;
-        var endStrength2 = current.EndParameters.Strength2;
-        var endStrength3 = current.EndParameters.Strength3;
+        int count = Math.Max(list.Count, current.EndParameters.Count);
+        while (list.Count < count) list.Add(0);
 
-        if (current.Duration <= 0 || clock.CurrentTime >= current.Time + current.Duration)
+        static float get(List<float> l, int i) => i < l.Count ? l[i] : 0;
+
+        bool finished = current.Duration <= 0 || clock.CurrentTime >= current.Time + current.Duration;
+        var previous = finished ? null : events.LastOrDefault(e => e.Time < current.Time);
+
+        for (int i = 0; i < count; i++)
         {
-            container.Strength = endStrength;
-            container.Strength2 = endStrength2;
-            container.Strength3 = endStrength3;
-            return;
+            float end = get(current.EndParameters, i);
+
+            if (finished)
+            {
+                list[i] = end;
+                continue;
+            }
+
+            float start = current.UseStartValue
+                ? get(current.StartParameters, i)
+                : previous is null ? 0 : get(previous.EndParameters, i);
+
+            list[i] = clock.CurrentTime < current.Time
+                ? start
+                : Interpolation.ValueAt(clock.CurrentTime, start, end, current.Time, current.Time + current.Duration, current.Easing);
         }
-
-        var previous = events.LastOrDefault(e => e.Time < current.Time);
-        var startStrength = current.UseStartValue ? current.StartParameters.Strength : previous?.EndParameters.Strength ?? 0;
-        var startStrength2 = current.UseStartValue ? current.StartParameters.Strength2 : previous?.EndParameters.Strength2 ?? 0;
-        var startStrength3 = current.UseStartValue ? current.StartParameters.Strength3 : previous?.EndParameters.Strength3 ?? 0;
-
-        if (clock.CurrentTime < current.Time)
-        {
-            container.Strength = startStrength;
-            container.Strength2 = startStrength2;
-            container.Strength3 = startStrength3;
-            return;
-        }
-
-        container.Strength = Interpolation.ValueAt(clock.CurrentTime, startStrength, endStrength, current.Time, current.Time + current.Duration, current.Easing);
-        container.Strength2 = Interpolation.ValueAt(clock.CurrentTime, startStrength2, endStrength2, current.Time, current.Time + current.Duration, current.Easing);
-        container.Strength3 = Interpolation.ValueAt(clock.CurrentTime, startStrength3, endStrength3, current.Time, current.Time + current.Duration, current.Easing);
     }
 }

@@ -1,6 +1,6 @@
 using System;
 using System.Runtime.InteropServices;
-using fluXis.Map.Structures.Events;
+using fluXis.Map.Structures.Events.Shaders;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Rendering;
 using osu.Framework.Graphics.Shaders;
@@ -18,13 +18,13 @@ public class MotionBlurStep : ShaderStep<MotionBlurStep.BlurParameters>
     private IUniformBuffer<DitherParameters> ditherParameterBuffer;
     public override ShaderType Type => ShaderType.MotionBlur;
 
-    public override bool ShouldRender => Strength > 0;
+    public override bool ShouldRender => Strengths[0] > 0;
 
     private Vector2 blurDirection
     {
         get
         {
-            float rad = MathHelper.DegreesToRadians(Strength2);
+            float rad = MathHelper.DegreesToRadians(Strengths[1]);
             return new Vector2(MathF.Cos(rad), MathF.Sin(rad));
         }
     }
@@ -56,7 +56,7 @@ public class MotionBlurStep : ShaderStep<MotionBlurStep.BlurParameters>
         };
         ditherParameterBuffer.Data = ditherParameterBuffer.Data with
         {
-            Strength = Strength * 8,
+            Strength = Strengths[0] * 8,
         };
     }
 
@@ -69,9 +69,9 @@ public class MotionBlurStep : ShaderStep<MotionBlurStep.BlurParameters>
     public override void DrawBuffer(IRenderer renderer, IFrameBuffer current, IFrameBuffer target)
     {
         float min_scale = 0.4f;
-        float downsampleScale = Math.Max(min_scale, 1f - Strength);
+        float downsampleScale = Math.Max(min_scale, 1f - Strengths[0]);
 
-        sigma = max_sigma * Strength * downsampleScale;
+        sigma = max_sigma * Strengths[0] * downsampleScale;
         kernelRadius = Blur.KernelSize(sigma);
 
         Vector2 bufferSize = new Vector2(

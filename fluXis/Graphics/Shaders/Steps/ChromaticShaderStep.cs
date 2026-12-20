@@ -1,5 +1,5 @@
 ﻿using System.Runtime.InteropServices;
-using fluXis.Map.Structures.Events;
+using fluXis.Map.Structures.Events.Shaders;
 using osu.Framework.Graphics.Rendering;
 using osu.Framework.Graphics.Shaders.Types;
 
@@ -13,7 +13,7 @@ public class ChromaticShaderStep : ShaderStep<ChromaticShaderStep.ChromaticParam
     public override void UpdateParameters(IFrameBuffer current) => ParameterBuffer.Data = ParameterBuffer.Data with
     {
         TexSize = current.Size,
-        Radius = Strength
+        Radius = Strengths[0]
     };
 
     [StructLayout(LayoutKind.Sequential, Pack = 1)]

@@ -99,11 +99,11 @@ public partial class MultiModeSelect : MultiSubScreen
                             this.Shake(200, 15);
                             redBox.FadeTo(.5f).FadeOut(600);
 
-                            chroma.StrengthTo(16).StrengthTo(0, Styling.TRANSITION_MOVE, Easing.OutQuint);
-                            glitch.StrengthTo(1).Strength2To(1).Strength3To(.04f)
-                                  .StrengthTo(0, Styling.TRANSITION_MOVE, Easing.OutQuint)
-                                  .Strength2To(0, Styling.TRANSITION_MOVE, Easing.OutQuint)
-                                  .Strength3To(0, Styling.TRANSITION_MOVE, Easing.OutQuint);
+                            chroma.StrengthTo(0, 16).StrengthTo(0, 0, Styling.TRANSITION_MOVE, Easing.OutQuint);
+                            glitch.StrengthTo(0, 1).StrengthTo(1, 1).StrengthTo(2, .04f)
+                                  .StrengthTo(0, 0, Styling.TRANSITION_MOVE, Easing.OutQuint)
+                                  .StrengthTo(1, 0, Styling.TRANSITION_MOVE, Easing.OutQuint)
+                                  .StrengthTo(2, 0, Styling.TRANSITION_MOVE, Easing.OutQuint);
 
                             if (++clickCount < max_clicks)
                                 return;

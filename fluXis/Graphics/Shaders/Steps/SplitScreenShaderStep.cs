@@ -1,5 +1,5 @@
 ﻿using System.Runtime.InteropServices;
-using fluXis.Map.Structures.Events;
+using fluXis.Map.Structures.Events.Shaders;
 using osu.Framework.Graphics.Rendering;
 using osu.Framework.Graphics.Shaders.Types;
 using osuTK;
@@ -11,15 +11,15 @@ public class SplitScreenShaderStep : ShaderStep<SplitScreenShaderStep.SplitScree
     protected override string FragmentShader => "SplitScreen";
     public override ShaderType Type => ShaderType.SplitScreen;
 
-    public override bool ShouldRender => Strength > 0;
+    public override bool ShouldRender => Strengths[0] > 0;
 
     public override void UpdateParameters(IFrameBuffer current) => ParameterBuffer.Data = ParameterBuffer.Data with
     {
         TexSize = current.Size,
-        SplitsInv = new Vector2(1.0f / Strength2, 1.0f / Strength3),
-        Strength = Strength,
-        SplitsX = (int)Strength2,
-        SplitsY = (int)Strength3
+        SplitsInv = new Vector2(1.0f / Strengths[1], 1.0f / Strengths[2]),
+        Strength = Strengths[0],
+        SplitsX = (int)Strengths[1],
+        SplitsY = (int)Strengths[2]
     };
 
     [StructLayout(LayoutKind.Sequential, Pack = 1)]

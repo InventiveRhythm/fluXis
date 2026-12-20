@@ -1,8 +1,8 @@
-﻿namespace fluXis.Graphics.Shaders;
+﻿using System.Collections.Generic;
 
-public interface IHasStrength
+namespace fluXis.Graphics.Shaders;
+
+public interface IHasStrengths
 {
-    float Strength { get; set; }
-    float Strength2 { get; set; }
-    float Strength3 { get; set; }
+    List<float> Strengths { get; }
 }

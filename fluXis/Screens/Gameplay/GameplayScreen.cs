@@ -15,6 +15,7 @@ using fluXis.Input;
 using fluXis.Map;
 using fluXis.Map.Structures.Bases;
 using fluXis.Map.Structures.Events;
+using fluXis.Map.Structures.Events.Shaders;
 using fluXis.Modes;
 using fluXis.Modes.Gameplay;
 using fluXis.Modes.Gameplay.Input;

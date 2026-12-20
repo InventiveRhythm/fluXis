@@ -5,7 +5,7 @@ using fluXis.Configuration;
 using fluXis.Database.Maps;
 using fluXis.Graphics.Shaders;
 using fluXis.Map.Drawables;
-using fluXis.Map.Structures.Events;
+using fluXis.Map.Structures.Events.Shaders;
 using fluXis.Storyboards;
 using fluXis.Storyboards.Drawables;
 using JetBrains.Annotations;

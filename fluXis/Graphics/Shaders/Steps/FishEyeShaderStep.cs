@@ -1,5 +1,5 @@
 ﻿using System.Runtime.InteropServices;
-using fluXis.Map.Structures.Events;
+using fluXis.Map.Structures.Events.Shaders;
 using osu.Framework.Graphics.Rendering;
 using osu.Framework.Graphics.Shaders.Types;
 using osu.Framework.Utils;
@@ -11,12 +11,12 @@ public class FishEyeShaderStep : ShaderStep<FishEyeShaderStep.FishEyeParameters>
     protected override string FragmentShader => "FishEye";
     public override ShaderType Type => ShaderType.FishEye;
 
-    public override bool ShouldRender => !Precision.AlmostEquals(Strength, 0);
+    public override bool ShouldRender => !Precision.AlmostEquals(Strengths[0], 0);
 
     public override void UpdateParameters(IFrameBuffer current) => ParameterBuffer.Data = ParameterBuffer.Data with
     {
         TexSize = current.Size,
-        Strength = Strength,
+        Strength = Strengths[0],
     };
 
     [StructLayout(LayoutKind.Sequential, Pack = 1)]

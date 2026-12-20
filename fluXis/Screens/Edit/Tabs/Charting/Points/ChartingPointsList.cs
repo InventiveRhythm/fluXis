@@ -10,6 +10,7 @@ using fluXis.Map.Structures.Events.Camera;
 using fluXis.Map.Structures.Events.Groups;
 using fluXis.Map.Structures.Events.Playfields;
 using fluXis.Map.Structures.Events.Scrolling;
+using fluXis.Map.Structures.Events.Shaders;
 using fluXis.Screens.Edit.Tabs.Charting.Points.Entries;
 using fluXis.Screens.Edit.Tabs.Charting.Points.Entries.Event;
 using fluXis.Screens.Edit.Tabs.Charting.Points.Entries.Event.Camera;

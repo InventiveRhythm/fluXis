@@ -10,6 +10,7 @@ using fluXis.Map.Structures.Events.Camera;
 using fluXis.Map.Structures.Events.Groups;
 using fluXis.Map.Structures.Events.Playfields;
 using fluXis.Map.Structures.Events.Scrolling;
+using fluXis.Map.Structures.Events.Shaders;
 using Midori.Utils;
 using Newtonsoft.Json;
 using osu.Framework.Graphics;
@@ -248,7 +249,7 @@ public class LegacyMapEvents
                         continue;
 
                     var dataJson = line[startIdx..(endIdx + 1)];
-                    var data = dataJson.Deserialize<ShaderEvent.ShaderParameters>();
+                    var data = JsonConvert.DeserializeObject<dynamic>(dataJson, new ShaderParamsConverter());
 
                     ShaderEvents.Add(new ShaderEvent
                     {
