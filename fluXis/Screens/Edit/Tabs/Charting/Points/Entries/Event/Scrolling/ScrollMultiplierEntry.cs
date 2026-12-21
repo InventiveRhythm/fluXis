@@ -50,6 +50,7 @@ public partial class ScrollMultiplierEntry : PointListEntry
             }
         },
         new EditorVariableEasing<ScrollMultiplierEvent>(Map, scroll),
-        new EditorVariableLaneMask(Map, scroll)
+        new EditorVariableLaneMask(Map, scroll),
+        new EditorVariableScrollGroups(Map, scroll)
     });
 }
