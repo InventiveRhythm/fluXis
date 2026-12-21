@@ -11,6 +11,7 @@ public partial class BeatPulseManager : CompositeDrawable
 {
     public override bool RemoveCompletedTransforms => false;
 
+    private readonly BeatPulseEvent[] events;
     private PlayableMap map { get; }
     private Drawable target { get; }
 
@@ -22,8 +23,14 @@ public partial class BeatPulseManager : CompositeDrawable
 
     public BeatPulseManager(PlayableMap map, BeatPulseEvent[] events, Drawable target)
     {
+        this.events = events;
         this.map = map;
         this.target = target;
+    }
+
+    protected override void LoadComplete()
+    {
+        base.LoadComplete();
         generate(events);
     }
 
