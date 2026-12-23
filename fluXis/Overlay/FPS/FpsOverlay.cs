@@ -79,7 +79,7 @@ public partial class FpsOverlay : Container
                 Hide();
         }
 
-        if (Time.Current - lastTime < 500) return;
+        if (Time.Current - lastTime < 500 || !visible) return;
 
         lastTime = Time.Current;
 
