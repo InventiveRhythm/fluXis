@@ -12,6 +12,7 @@ using fluXis.Map.Structures.Bases;
 using fluXis.Map.Structures.Events;
 using fluXis.Map.Structures.Events.Camera;
 using fluXis.Map.Structures.Events.Groups;
+using fluXis.Map.Structures.Events.Shaders;
 using fluXis.Mods;
 using fluXis.Screens.Gameplay;
 using fluXis.Screens.Gameplay.Overlay.Effect;

@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Runtime.InteropServices;
-using fluXis.Map.Structures.Events;
+using fluXis.Map.Structures.Events.Shaders;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Rendering;
 using osu.Framework.Graphics.Shaders;
@@ -37,7 +37,7 @@ public class BloomShaderStep : ShaderStep<BloomShaderStep.BlurParameters>
     {
         composeParameterBuffer.Data = composeParameterBuffer.Data with
         {
-            Strength = Strength,
+            Strength = Strengths[0],
         };
     }
 
@@ -67,8 +67,8 @@ public class BloomShaderStep : ShaderStep<BloomShaderStep.BlurParameters>
 
     public override void DrawBuffer(IRenderer renderer, IFrameBuffer current, IFrameBuffer target)
     {
-        float downsampleScale = Math.Max(0.5f, 1f - (Strength * 0.75f));
-        sigma = max_sigma * Strength * downsampleScale;
+        float downsampleScale = Math.Max(0.5f, 1f - (Strengths[0] * 0.75f));
+        sigma = max_sigma * Strengths[0] * downsampleScale;
         kernelRadius = Blur.KernelSize(sigma);
         DrawColor = Colour4.White;
 

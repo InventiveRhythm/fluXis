@@ -14,6 +14,7 @@ using fluXis.Map.Structures.Bases;
 using fluXis.Map.Structures.Events;
 using fluXis.Map.Structures.Events.Playfields;
 using fluXis.Map.Structures.Events.Scrolling;
+using fluXis.Map.Structures.Events.Shaders;
 using fluXis.Online.API.Models.Maps;
 using fluXis.Utils.Attributes;
 using osu.Framework.Extensions;

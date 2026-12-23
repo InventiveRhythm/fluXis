@@ -1,5 +1,5 @@
 ﻿using System.Runtime.InteropServices;
-using fluXis.Map.Structures.Events;
+using fluXis.Map.Structures.Events.Shaders;
 using osu.Framework.Graphics.Rendering;
 using osu.Framework.Graphics.Shaders.Types;
 
@@ -10,13 +10,13 @@ public class ReflectionsShaderStep : ShaderStep<ReflectionsShaderStep.Reflection
     protected override string FragmentShader => "Reflections";
     public override ShaderType Type => ShaderType.Reflections;
 
-    public override bool ShouldRender => Strength > 0;
+    public override bool ShouldRender => Strengths[0] > 0;
 
     public override void UpdateParameters(IFrameBuffer current) => ParameterBuffer.Data = new ReflectionsParameters
     {
         TexSize = current.Size,
-        Strength = Strength,
-        Scale = Strength2
+        Strength = Strengths[0],
+        Scale = Strengths[1]
     };
 
     [StructLayout(LayoutKind.Sequential, Pack = 1)]

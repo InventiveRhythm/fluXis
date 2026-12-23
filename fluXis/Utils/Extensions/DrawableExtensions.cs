@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using fluXis.Graphics.Shaders;
+using fluXis.Utils.Transforms;
 using osu.Framework.Allocation;
 using osu.Framework.Development;
 using osu.Framework.Extensions.EnumExtensions;
@@ -154,29 +155,15 @@ public static class DrawableExtensions
             scheduler.AddOnce(action.Invoke);
     }
 
-    public static TransformSequence<T> StrengthTo<T>(this T shader, float str, double dur = 0, Easing ease = Easing.None)
-        where T : Transformable, IHasStrength
-        => shader.TransformTo(nameof(shader.Strength), str, dur, ease);
+    public static TransformSequence<T> StrengthTo<T>(this T shader, int index, float str, double dur = 0, Easing ease = Easing.None)
+        where T : Transformable, IHasStrengths
+        => shader.TransformTo(shader.PopulateTransform(
+            new ListItemTransform<float, T>(nameof(shader.Strengths), index, d => d.Strengths),
+            str, dur, ease));
 
-    public static TransformSequence<T> Strength2To<T>(this T shader, float str, double dur = 0, Easing ease = Easing.None)
-        where T : Transformable, IHasStrength
-        => shader.TransformTo(nameof(shader.Strength2), str, dur, ease);
-
-    public static TransformSequence<T> Strength3To<T>(this T shader, float str, double dur = 0, Easing ease = Easing.None)
-        where T : Transformable, IHasStrength
-        => shader.TransformTo(nameof(shader.Strength3), str, dur, ease);
-
-    public static TransformSequence<T> StrengthTo<T>(this TransformSequence<T> seq, float str, double dur = 0, Easing ease = Easing.None)
-        where T : Transformable, IHasStrength
-        => seq.Append(d => d.TransformTo(nameof(d.Strength), str, dur, ease));
-
-    public static TransformSequence<T> Strength2To<T>(this TransformSequence<T> seq, float str, double dur = 0, Easing ease = Easing.None)
-        where T : Transformable, IHasStrength
-        => seq.Append(d => d.TransformTo(nameof(d.Strength2), str, dur, ease));
-
-    public static TransformSequence<T> Strength3To<T>(this TransformSequence<T> seq, float str, double dur = 0, Easing ease = Easing.None)
-        where T : Transformable, IHasStrength
-        => seq.Append(d => d.TransformTo(nameof(d.Strength3), str, dur, ease));
+    public static TransformSequence<T> StrengthTo<T>(this TransformSequence<T> seq, int index, float str, double dur = 0, Easing ease = Easing.None)
+        where T : Transformable, IHasStrengths
+        => seq.Append(d => d.StrengthTo(index, str, dur, ease));
 
     public static TransformSequence<T> BorderColorTo<T>(this T drawable, ColourInfo newColor, double duration = 0f, Easing ease = Easing.None)
         where T : class, ITransformable

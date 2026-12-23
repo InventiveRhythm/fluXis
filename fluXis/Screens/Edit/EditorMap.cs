@@ -15,6 +15,7 @@ using fluXis.Map.Structures.Events.Camera;
 using fluXis.Map.Structures.Events.Groups;
 using fluXis.Map.Structures.Events.Playfields;
 using fluXis.Map.Structures.Events.Scrolling;
+using fluXis.Map.Structures.Events.Shaders;
 using fluXis.Modes;
 using fluXis.Screens.Edit.Tabs.Verify;
 using fluXis.Storyboards;

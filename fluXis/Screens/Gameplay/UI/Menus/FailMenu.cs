@@ -161,8 +161,8 @@ public partial class FailMenu : Container, IKeyBindingHandler<FluXisGlobalKeybin
         this.FadeIn();
         flash.FadeOutFromOne(2400);
 
-        glitchShader.StrengthTo(1f).Strength2To(0.8f)
-                    .StrengthTo(0.2f, 1200, Easing.OutQuint).Strength2To(0.2f, 1200, Easing.OutQuint);
+        glitchShader.StrengthTo(0, 1f).StrengthTo(1, 0.8f)
+                    .StrengthTo(0, 0.2f, 1200, Easing.OutQuint).StrengthTo(1, 0.2f, 1200, Easing.OutQuint);
 
         failed = true;
         samples.Fail();

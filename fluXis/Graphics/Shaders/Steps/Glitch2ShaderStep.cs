@@ -1,5 +1,5 @@
 using System.Runtime.InteropServices;
-using fluXis.Map.Structures.Events;
+using fluXis.Map.Structures.Events.Shaders;
 using osu.Framework.Graphics.Rendering;
 using osu.Framework.Graphics.Shaders.Types;
 
@@ -13,8 +13,8 @@ public class Glitch2ShaderStep : ShaderStep<Glitch2ShaderStep.Glitch2Parameters>
     public override void UpdateParameters(IFrameBuffer current) => ParameterBuffer.Data = ParameterBuffer.Data with
     {
         TexSize = current.Size,
-        StrengthX = Strength,
-        StrengthY = Strength2,
+        StrengthX = Strengths[0],
+        StrengthY = Strengths[1],
         Time = (float)Time.Current / 1000f
     };
 

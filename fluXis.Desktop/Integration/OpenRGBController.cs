@@ -1,7 +1,8 @@
 using System;
+using System.Linq;
 using fluXis.Graphics.UserInterface.Color;
 using fluXis.Integration;
-using fluXis.Map.Structures.Events;
+using fluXis.Map.Structures.Events.Shaders;
 using fluXis.Screens;
 using fluXis.Screens.Gameplay;
 using JetBrains.Annotations;
@@ -58,8 +59,8 @@ public partial class OpenRGBController : LightController
         if (stack?.CurrentScreen is GameplayScreen gameplay)
         {
             var manager = gameplay.RulesetContainer.PlayableMode.FirstPlayer.MainPlayfield.ColorManager;
-            var greyscale = gameplay.ShaderStack.GetShader(ShaderType.Greyscale)?.Strength ?? 0;
-            var hue = gameplay.ShaderStack.GetShader(ShaderType.HueShift)?.Strength ?? 0;
+            var greyscale = gameplay.ShaderStack.GetShader(ShaderType.Greyscale)?.Strengths.First() ?? 0;
+            var hue = gameplay.ShaderStack.GetShader(ShaderType.HueShift)?.Strengths.First() ?? 0;
 
             setColor(
                 applyGreyscale(applyHue(manager.Primary, hue), greyscale),

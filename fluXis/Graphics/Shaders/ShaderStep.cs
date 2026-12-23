@@ -1,5 +1,8 @@
 ﻿using System;
-using fluXis.Map.Structures.Events;
+using System.Collections.Generic;
+using System.Linq;
+using fluXis.Map.Structures.Events.Shaders;
+using JetBrains.Annotations;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Colour;
 using osu.Framework.Graphics.Primitives;
@@ -10,7 +13,7 @@ using osuTK;
 
 namespace fluXis.Graphics.Shaders;
 
-public abstract class ShaderStep : IHasStrength
+public abstract class ShaderStep : IHasStrengths
 {
     protected virtual string VertexShader => VertexShaderDescriptor.TEXTURE_2;
     protected abstract string FragmentShader { get; }
@@ -22,11 +25,24 @@ public abstract class ShaderStep : IHasStrength
 
     public bool UsingVeldrid = true;
 
-    public float Strength { get; set; }
-    public float Strength2 { get; set; }
-    public float Strength3 { get; set; }
+    [NotNull]
+    public List<float> Strengths
+    {
+        get
+        {
+            if (field is not null) return field;
 
-    public virtual bool ShouldRender => Strength > 0 || Strength2 > 0 || Strength3 > 0;
+            // We have to guarantee that it is not null AND has the minimum parameters that we can index into
+            // otherwise it will always throw.
+            field = [.. Enumerable.Repeat(0, Type.GetMinParams())];
+
+            return field;
+        }
+
+        set;
+    }
+
+    public virtual bool ShouldRender => Strengths.Any(s => s > 0);
     public virtual int Passes => 1;
 
     protected SRGBColour DrawColor { get; set; } = Colour4.White;

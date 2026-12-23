@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using fluXis.Graphics.Background;
 using fluXis.Graphics.Shaders;
 using fluXis.Map;
-using fluXis.Map.Structures.Events;
+using fluXis.Map.Structures.Events.Shaders;
 using fluXis.Mods;
 using fluXis.Screens;
 using fluXis.Screens.Gameplay;
@@ -45,22 +45,9 @@ public partial class TestShaderStackContainer : FluXisTestScene
 
             foreach (var attr in attrs)
             {
-                AddSliderStep($"{shaderType.ToString()} Strength {attr.Index}", attr.Min, attr.Max, 0, strength =>
+                AddSliderStep($"{shaderType} Strength {attr.Index}", attr.Min, attr.Max, 0, strength =>
                 {
-                    switch (attr.Index)
-                    {
-                        case 1:
-                            shd.Strength = strength;
-                            break;
-
-                        case 2:
-                            shd.Strength2 = strength;
-                            break;
-
-                        case 3:
-                            shd.Strength3 = strength;
-                            break;
-                    }
+                    shd.Strengths[attr.Index] = strength;
                 });
             }
         }

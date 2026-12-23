@@ -1,5 +1,5 @@
 ﻿using System.Runtime.InteropServices;
-using fluXis.Map.Structures.Events;
+using fluXis.Map.Structures.Events.Shaders;
 using osu.Framework.Graphics.Rendering;
 using osu.Framework.Graphics.Shaders.Types;
 
@@ -13,7 +13,7 @@ public class NoiseShaderStep : ShaderStep<NoiseShaderStep.NoiseParameters>
     public override void UpdateParameters(IFrameBuffer current) => ParameterBuffer.Data = new NoiseParameters
     {
         TexSize = current.Size,
-        Strength = Strength,
+        Strength = Strengths[0],
         Time = (float)(Time.Current / 1000f)
     };
 

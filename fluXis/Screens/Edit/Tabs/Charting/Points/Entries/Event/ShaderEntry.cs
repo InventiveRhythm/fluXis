@@ -4,11 +4,12 @@ using System.Linq;
 using fluXis.Graphics.Sprites.Text;
 using fluXis.Graphics.UserInterface.Color;
 using fluXis.Map.Structures.Bases;
-using fluXis.Map.Structures.Events;
+using fluXis.Map.Structures.Events.Shaders;
 using fluXis.Screens.Edit.Tabs.Shared.Points.List;
 using fluXis.Screens.Edit.UI.Variable;
 using fluXis.Screens.Edit.UI.Variable.Preset;
 using fluXis.Utils.Attributes;
+using JetBrains.Annotations;
 using Midori.Utils;
 using osu.Framework.Bindables;
 using osu.Framework.Graphics;
@@ -34,9 +35,9 @@ public partial class ShaderEntry : PointListEntry
         var text = $"{shader.ShaderName} {(int)shader.Duration}ms (";
 
         if (shader.UseStartValue)
-            text += $"{shader.StartParameters.Strength} > ";
+            text += $"{shader.StartParameters.First()} > ";
 
-        text += $"{shader.EndParameters.Strength})";
+        text += $"{shader.EndParameters.First()})";
 
         return new Drawable[]
         {
@@ -77,12 +78,12 @@ public partial class ShaderEntry : PointListEntry
                     shader.Type = value;
 
                     var max = getMax(value);
-                    shader.StartParameters.Strength = Math.Clamp(shader.StartParameters.Strength, 0, max.s1);
-                    shader.StartParameters.Strength2 = Math.Clamp(shader.StartParameters.Strength2, 0, max.s2);
-                    shader.StartParameters.Strength3 = Math.Clamp(shader.StartParameters.Strength3, 0, max.s3);
-                    shader.EndParameters.Strength = Math.Clamp(shader.EndParameters.Strength, 0, max.s1);
-                    shader.EndParameters.Strength2 = Math.Clamp(shader.EndParameters.Strength2, 0, max.s2);
-                    shader.EndParameters.Strength3 = Math.Clamp(shader.EndParameters.Strength3, 0, max.s3);
+
+                    for (int i = 0; i < shader.StartParameters.Count; i++)
+                        shader.StartParameters[i] = Math.Clamp(shader.StartParameters[i], 0, max[i]);
+
+                    for (int i = 0; i < shader.EndParameters.Count; i++)
+                        shader.EndParameters[i] = Math.Clamp(shader.EndParameters[i], 0, max[i]);
 
                     Map.Update(shader);
                     OpenSettings();
@@ -101,14 +102,14 @@ public partial class ShaderEntry : PointListEntry
                 {
                     Text = attribute.ParamName ?? "Strength",
                     TooltipText = attribute.Tooltip ?? string.Empty,
-                    CurrentValue = shader.StartParameters.Get(attribute.Index),
+                    CurrentValue = shader.StartParameters[attribute.Index],
                     Min = attribute.Min,
                     Max = attribute.Max,
                     Step = attribute.Step,
                     OnValueChanged = value =>
                     {
-                        shader.StartParameters.Set(attribute.Index, value);
-                        shader.EndParameters.Set(attribute.Index, value);
+                        shader.StartParameters[attribute.Index] = value;
+                        shader.EndParameters[attribute.Index] = value;
                         Map.Update(shader);
                     }
                 });
@@ -122,13 +123,13 @@ public partial class ShaderEntry : PointListEntry
                         Enabled = startValToggle.Bindable,
                         Text = "Start " + (attribute.ParamName ?? "Strength"),
                         TooltipText = attribute.Tooltip ?? string.Empty,
-                        CurrentValue = shader.StartParameters.Get(attribute.Index),
+                        CurrentValue = shader.StartParameters[attribute.Index],
                         Min = attribute.Min,
                         Max = attribute.Max,
                         Step = attribute.Step,
                         OnValueChanged = value =>
                         {
-                            shader.StartParameters.Set(attribute.Index, value);
+                            shader.StartParameters[attribute.Index] = value;
                             Map.Update(shader);
                         }
                     },
@@ -136,13 +137,13 @@ public partial class ShaderEntry : PointListEntry
                     {
                         Text = "End " + (attribute.ParamName ?? "Strength"),
                         TooltipText = attribute.Tooltip ?? string.Empty,
-                        CurrentValue = shader.EndParameters.Get(attribute.Index),
+                        CurrentValue = shader.EndParameters[attribute.Index],
                         Min = attribute.Min,
                         Max = attribute.Max,
                         Step = attribute.Step,
                         OnValueChanged = value =>
                         {
-                            shader.EndParameters.Set(attribute.Index, value);
+                            shader.EndParameters[attribute.Index] = value;
                             Map.Update(shader);
                         }
                     }
@@ -154,15 +155,18 @@ public partial class ShaderEntry : PointListEntry
         return base.CreateSettings().Concat(settings);
     }
 
-    private (float s1, float s2, float s3) getMax(ShaderType type)
+    [CanBeNull]
+    private List<float> getMax(ShaderType type)
     {
         if (!type.TryGetAllAttributes<ShaderType, ShaderStrengthAttribute>(out var attrs))
-            return (1, 1, 1);
+            return null;
 
-        return (
-            attrs.FirstOrDefault(x => x.Index == 1)?.Max ?? 1f,
-            attrs.FirstOrDefault(x => x.Index == 2)?.Max ?? 1f,
-            attrs.FirstOrDefault(x => x.Index == 3)?.Max ?? 1f
-        );
+        int count = attrs.Select(x => x.Index).DefaultIfEmpty(1).Max();
+
+        return
+        [
+            .. Enumerable.Range(1, count)
+                         .Select(i => attrs.FirstOrDefault(x => x.Index == i)?.Max ?? 1f)
+        ];
     }
 }
