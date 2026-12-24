@@ -1,5 +1,5 @@
+using Darp.Luau;
 using fluXis.Audio.FFT.Structures.Processor;
-using NLua;
 
 namespace fluXis.Scripting.Models;
 
@@ -8,12 +8,12 @@ namespace fluXis.Scripting.Models;
 /// </summary>
 public class LuaFFTParameters : ILuaModel
 {
-    [LuaMember(Name = "Default")]
+    [LuauMember("Default")]
     public FFTParameters Default => FFTParameters.Default;
 
-    [LuaMember(Name = "Reactive")]
+    [LuauMember("Reactive")]
     public FFTParameters Reactive => FFTParameters.Reactive;
 
-    [LuaMember(Name = "Smooth")]
+    [LuauMember("Smooth")]
     public FFTParameters Smooth => FFTParameters.Smooth;
 }

@@ -1,25 +1,25 @@
+using Darp.Luau;
 using fluXis.Scripting.Attributes;
-using NLua;
 using osuTK.Graphics;
 
 namespace fluXis.Scripting.Models;
 
+[LuauUserdata("Color4")]
 [LuaDefinition("struct")]
-public class LuaColor4 : ILuaModel
+public partial class LuaColor4 : ILuaModel
 {
-    [LuaHide]
     public Color4 TKColor4 => new(R, G, B, A);
 
-    [LuaMember(Name = "r")]
+    [LuauMember("r")]
     public float R { get; set; }
 
-    [LuaMember(Name = "g")]
+    [LuauMember("g")]
     public float G { get; set; }
 
-    [LuaMember(Name = "b")]
+    [LuauMember("b")]
     public float B { get; set; }
 
-    [LuaMember(Name = "a")]
+    [LuauMember("a")]
     public float A { get; set; }
 
     public LuaColor4(Color4 col)

@@ -1,5 +1,5 @@
+using Darp.Luau;
 using fluXis.Scripting.Attributes;
-using NLua;
 
 namespace fluXis.Audio.FFT.Structures.Processor;
 
@@ -13,7 +13,7 @@ public record struct FFTParameters
     /// <para>Lower values (e.g. 0.50): Slower rise and looks slightly delayed.</para>
     /// <para>Higher values (e.g. 0.95): Instant and snappy that closely resembles the raw audio.</para>
     /// </summary>
-    [LuaMember(Name = "attack")]
+    [LuauMember("attack")]
     public float Attack { get; set; }
 
     /// <summary>
@@ -21,7 +21,7 @@ public record struct FFTParameters
     /// <para>Lower values (e.g. 0.05): Slow decay, causing bass peaks to linger.</para>
     /// <para>Higher values (e.g. 0.40): Fast decay, making kicks and bass end sharply and cleanly.</para>
     /// </summary>
-    [LuaMember(Name = "releaseLow")]
+    [LuauMember("releaseLow")]
     public float ReleaseLow { get; set; }
 
     /// <summary>
@@ -29,7 +29,7 @@ public record struct FFTParameters
     /// <para>Lower values (e.g. 0.20): Smoothes out rapidly fluctuating high frequencies (like cymbals).</para>
     /// <para>Higher values (e.g. 0.80): Fast and highly reactive. Can cause jitter if too high.</para>
     /// </summary>
-    [LuaMember(Name = "releaseHigh")]
+    [LuauMember("releaseHigh")]
     public float ReleaseHigh { get; set; }
 
     /// <summary>
@@ -37,7 +37,7 @@ public record struct FFTParameters
     /// <para>Lower values (&lt; 1.0): Bows the curve upwards. Boosts quiet noise to be more visible.</para>
     /// <para>Higher values (&gt; 2.0): Bows the curve downwards. Squashes quiet noise and isolates only the loudest peaks.</para>
     /// </summary>
-    [LuaMember(Name = "gamma")]
+    [LuauMember("gamma")]
     public float Gamma { get; set; }
 
     /// <summary>
@@ -45,19 +45,19 @@ public record struct FFTParameters
     /// <para>Lower values (1): No smoothing. Represents exact frequencies but can produce jittery amplitudes.</para>
     /// <para>Higher values (&gt; 5): Blends the adjacent curves into a smoother overall shape.</para>
     /// </summary>
-    [LuaMember(Name = "spatialWindowSize")]
+    [LuauMember("spatialWindowSize")]
     public int SpatialWindowSize { get; set; }
 
     /// <summary>
     /// The point on the frequency spectrum where the "Low (Bass)" ends and "Mid" begins. Spectrum range: [0.0 to 1.0].
     /// </summary>
-    [LuaMember(Name = "bassCutoff")]
+    [LuauMember("bassCutoff")]
     public float BassCutoff { get; set; }
 
     /// <summary>
     /// The point on the frequency spectrum where the "Mid" band ends and "High (Treble)" begins. Spectrum range: [0.0 to 1.0].
     /// </summary>
-    [LuaMember(Name = "midCutoff")]
+    [LuauMember("midCutoff")]
     public float MidCutoff { get; set; }
 
     /// <summary>
@@ -65,7 +65,7 @@ public record struct FFTParameters
     /// <para>Lower values (&lt; 1.0): Lowers the intensity of kicks and bass.</para>
     /// <para>Higher values (&gt; 1.0): Increases the intensity of kicks and bass.</para>
     /// </summary>
-    [LuaMember(Name = "bassMultiplier")]
+    [LuauMember("bassMultiplier")]
     public float BassMultiplier { get; set; }
 
     /// <summary>
@@ -73,7 +73,7 @@ public record struct FFTParameters
     /// <para>Lower values (&lt; 1.0): Lowers the intensity of vocals, synths, and guitars.</para>
     /// <para>Higher values (&gt; 1.0): Increases the intensity of vocals, synths, and guitars.</para>
     /// </summary>
-    [LuaMember(Name = "midMultiplier")]
+    [LuauMember("midMultiplier")]
     public float MidMultiplier { get; set; }
 
     /// <summary>
@@ -81,7 +81,7 @@ public record struct FFTParameters
     /// <para>Lower values (&lt; 1.0): Lowers the intensity of hi-hats, cymbals, and treble.</para>
     /// <para>Higher values (&gt; 1.0): Increases the intensity of hi-hats, cymbals, and treble.</para>
     /// </summary>
-    [LuaMember(Name = "highMultiplier")]
+    [LuauMember("highMultiplier")]
     public float HighMultiplier { get; set; }
 
     /// <summary>
@@ -89,7 +89,7 @@ public record struct FFTParameters
     /// <para>Lower values (e.g. 0.1): Quiet bass gets scaled up aggressively.</para>
     /// <para>Higher values (e.g. 0.4): Only loud bass hits register strongly.</para>
     /// </summary>
-    [LuaMember(Name = "baseFloor")]
+    [LuauMember("baseFloor")]
     public float BassFloor { get; set; }
 
     /// <summary>
@@ -97,7 +97,7 @@ public record struct FFTParameters
     /// <para>Lower values (e.g. 0.1): Quiet mids get scaled up aggressively.</para>
     /// <para>Higher values (e.g. 0.4): Only loud mids register strongly.</para>
     /// </summary>
-    [LuaMember(Name = "midFloor")]
+    [LuauMember("midFloor")]
     public float MidFloor { get; set; }
 
     /// <summary>
@@ -105,7 +105,7 @@ public record struct FFTParameters
     /// <para>Lower values (e.g. 0.1): Quiet highs get scaled up aggressively.</para>
     /// <para>Higher values (e.g. 0.4): Only loud highs register strongly.</para>
     /// </summary>
-    [LuaMember(Name = "highFloor")]
+    [LuauMember("highFloor")]
     public float HighFloor { get; set; }
 
     /// <summary>
@@ -113,7 +113,7 @@ public record struct FFTParameters
     /// <para>Lower values (e.g. 0.01): Slow adaptation. Preserves contrast between quiet and loud sections.</para>
     /// <para>Higher values (e.g. 0.15): Fast adaptation. Keeps output intensity roughly consistent regardless of song volume.</para>
     /// </summary>
-    [LuaMember(Name = "maxAdaptationRate")]
+    [LuauMember("maxAdaptationRate")]
     public float MaxAdaptationRate { get; set; }
 
     [LuaGlobal(Name = "Default")]

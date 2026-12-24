@@ -3,13 +3,13 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Text;
+using Darp.Luau;
 using fluXis.Scripting;
 using fluXis.Scripting.Attributes;
 using fluXis.Utils;
 using Humanizer;
 using Midori.Utils.Extensions;
 using Newtonsoft.Json;
-using NLua;
 
 namespace LuaDefinitionMaker;
 
@@ -71,7 +71,7 @@ public class BasicType : LuaType
 
             foreach (var prop in BaseType.GetProperties(BindingFlags.Instance | BindingFlags.Public | BindingFlags.DeclaredOnly))
             {
-                var memberAttr = prop.GetCustomAttribute<LuaMemberAttribute>();
+                var memberAttr = prop.GetCustomAttribute<LuauMemberAttribute>();
 
                 string? fieldName = null;
 
@@ -102,7 +102,7 @@ public class BasicType : LuaType
             }
 
             var fieldMembers = BaseType.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.DeclaredOnly)
-                                       .Select(f => (Member: f, Attr: f.GetCustomAttribute<LuaMemberAttribute>()))
+                                       .Select(f => (Member: f, Attr: f.GetCustomAttribute<LuauMemberAttribute>()))
                                        .Where(x => x.Attr is not null)
                                        .Select(x => (x.Member, x.Attr!.Name))
                                        .ToList();
@@ -177,7 +177,7 @@ public class BasicType : LuaType
         }
 
         var methods = BaseType.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly)
-                              .Select(m => (Method: m, Member: m.GetCustomAttribute<LuaMemberAttribute>(), Global: m.GetCustomAttribute<LuaGlobalAttribute>()))
+                              .Select(m => (Method: m, Member: m.GetCustomAttribute<LuauMemberAttribute>(), Global: m.GetCustomAttribute<LuaGlobalAttribute>()))
                               .Where(x => x.Member is not null || x.Global is not null)
                               .Select(x => (x.Method, Name: x.Global is not null
                                   ? x.Global.Name ?? x.Method.Name

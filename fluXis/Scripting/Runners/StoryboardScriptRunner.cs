@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using Darp.Luau;
 using fluXis.Audio.FFT;
 using fluXis.Graphics;
 using fluXis.Map;
@@ -11,7 +12,6 @@ using fluXis.Scripting.Models.Storyboarding.Elements;
 using fluXis.Skinning;
 using fluXis.Storyboards;
 using JetBrains.Annotations;
-using NLua.Exceptions;
 using osu.Framework.Graphics;
 using osu.Framework.Logging;
 
@@ -109,8 +109,9 @@ public class StoryboardScriptRunner : ScriptRunner, IHasLoadedValue
                 return;
             }
 
+            // TODO: fix passing
             var l = LuaStoryboardElement.FromElement(element);
-            func.Call(l);
+            func.Value.Invoke(IntoLuau.FromUserdata(l));
 
             // update local storyboard and add to the target storyboard - completing any migrations
             temporaryStoryboard.Update();

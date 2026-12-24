@@ -2,35 +2,36 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using Darp.Luau;
+using fluXis.Utils.Extensions;
 using JetBrains.Annotations;
-using NLua;
 
 namespace fluXis.Scripting;
 
 public class VersionedLua
 {
-    private readonly Lua lua;
+    private readonly LuauState lua;
     public required int Version;
 
     private readonly Dictionary<string, List<FunctionCandidate>> functions = new();
     private readonly Dictionary<string, ModelEntry> models = new();
     private readonly HashSet<string> registered = new();
 
-    private readonly LuaFunction skipSelf;
+    private readonly LuauFunction skipSelf;
 
-    public VersionedLua(Lua lua)
+    public VersionedLua(LuauState lua)
     {
         this.lua = lua;
 
         // Methods in the table are bound to C# statically and have no 'self' parameter,
         // so this wraps them to make the ':' syntax work. '.' calls work too without 'self'.
-        skipSelf = (LuaFunction)lua.DoString(@"
+        skipSelf = lua.Load(@"
         return function(t, f)
             return function(self, ...)
                 if self == t then return f(...) end
                 return f(self, ...)
             end
-        end")[0];
+        end").Execute<LuauFunction>();
     }
 
     public void AddFunction(string name, params List<Delegate> candidates)
@@ -50,7 +51,7 @@ public class VersionedLua
         var members = model.GetType()
                            .GetMembers(BindingFlags.Public | BindingFlags.Instance)
                            .Where(m => m is MethodInfo or PropertyInfo or FieldInfo)
-                           .Select(m => (Member: m, Attr: m.GetCustomAttribute<LuaMemberAttribute>()))
+                           .Select(m => (Member: m, Attr: m.GetCustomAttribute<LuauMemberAttribute>()))
                            .Where(x => x.Attr is not null)
                            .Select(x => new MemberCandidate(
                                x.Member,
@@ -74,13 +75,14 @@ public class VersionedLua
                              .ToList();
 
         // Clear the previous registry for the new candidates
-        foreach (var name in registered) lua[name] = null;
+        // foreach (var name in registered) lua.Globals.Set(name, null);
         registered.Clear();
 
         // Register functions
         foreach (var (name, fn) in resolvedFns)
         {
-            lua.RegisterFunction(name, fn.Target, fn.Method);
+            var func = fn.Method.CreateLuaFunction(fn.Target, lua);
+            lua.Globals.Set(name, func);
             registered.Add(name);
         }
 
@@ -91,11 +93,13 @@ public class VersionedLua
 
             if (!isVersioned)
             {
-                lua[name] = model;
+                // TODO:
+                // lua[name] = model;
                 continue;
             }
 
-            lua.NewTable(name);
+            // TODO:
+            // lua.NewTable(name);
             foreach (var m in members) registerMember(name, model, m);
         }
     }
@@ -130,14 +134,16 @@ public class VersionedLua
         {
             case MethodInfo mi:
             {
-                var raw = lua.RegisterFunction(path, model, mi);
-                lua[path] = skipSelf.Call(lua.GetTable(modelName), raw)[0];
+                var func = mi.CreateLuaFunction(model, lua);
+                // TODO: what does this even do vro
+                // lua[path] = skipSelf.Call(lua.GetTable(modelName), raw)[0];
                 break;
             }
 
-            case PropertyInfo pi: lua[path] = pi.GetValue(model); break;
+            // TODO: extension to convert to luavalue
+            // case PropertyInfo pi: lua[path] = pi.GetValue(model); break;
 
-            case FieldInfo fi: lua[path] = fi.GetValue(model); break;
+            // case FieldInfo fi: lua[path] = fi.GetValue(model); break;
         }
     }
 

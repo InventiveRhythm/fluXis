@@ -1,21 +1,22 @@
-﻿using fluXis.Scripting.Attributes;
+﻿using Darp.Luau;
+using fluXis.Scripting.Attributes;
 using fluXis.Storyboards;
-using NLua;
 
 namespace fluXis.Scripting.Models.Storyboarding.Elements;
 
+[LuauUserdata("StoryboardSkinSprite")]
 [LuaDefinition("storyboard")]
-public class LuaStoryboardSkinSprite : LuaStoryboardElement
+public partial class LuaStoryboardSkinSprite : LuaStoryboardElement
 {
     protected override StoryboardElementType Type => StoryboardElementType.SkinSprite;
 
-    [LuaMember(Name = "sprite")]
+    [LuauMember("sprite")]
     public SkinSprite Sprite { get; set; }
 
-    [LuaMember(Name = "lane")]
+    [LuauMember("lane")]
     public int Lane { get; set; }
 
-    [LuaMember(Name = "keycount")]
+    [LuauMember("keycount")]
     public int Keycount { get; set; }
 
     public LuaStoryboardSkinSprite(SkinSprite spr)

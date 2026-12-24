@@ -1,15 +1,15 @@
 using System.Linq;
-using NLua;
+using Darp.Luau;
 
 namespace fluXis.Audio.FFT.Structures.Data;
 
 public readonly struct FFTFrame
 {
-    [LuaMember(Name = "amplitudes")]
-    public readonly float[] Amplitudes;
+    [LuauMember("amplitudes")]
+    public float[] Amplitudes { get; }
 
-    [LuaMember(Name = "bands")]
-    public readonly FFTBands Bands;
+    [LuauMember("bands")]
+    public FFTBands Bands { get; }
 
     public FFTFrame(float[] amplitudes, FFTBands bands)
     {
@@ -17,23 +17,23 @@ public readonly struct FFTFrame
         Bands = bands;
     }
 
-    [LuaMember(Name = "IsSilent")]
+    [LuauMember("IsSilent")]
     public bool IsSilent(double threshold = 0.03)
         => Amplitudes.Length == 0 || Amplitudes.Max() < threshold;
 
-    [LuaMember(Name = "DetectBeat")]
+    [LuauMember("DetectBeat")]
     public bool DetectBeat(double threshold = 0.7)
         => Amplitudes.Length > 0 && Amplitudes.Max() > threshold;
 
-    [LuaMember(Name = "GetPeakAmplitude")]
+    [LuauMember("GetPeakAmplitude")]
     public double GetPeakAmplitude()
         => Amplitudes.Length > 0 ? Amplitudes.Max() : 0;
 
-    [LuaMember(Name = "GetAverageAmplitude")]
+    [LuauMember("GetAverageAmplitude")]
     public double GetAverageAmplitude()
         => Amplitudes.Length > 0 ? Amplitudes.Average() : 0;
 
-    [LuaMember(Name = "GetPeakFrequencyBin")]
+    [LuauMember("GetPeakFrequencyBin")]
     public int GetPeakFrequencyBin()
     {
         if (Amplitudes.Length == 0) return -1;

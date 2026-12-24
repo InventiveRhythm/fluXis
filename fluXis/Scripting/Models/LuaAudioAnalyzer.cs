@@ -1,28 +1,29 @@
+using Darp.Luau;
 using fluXis.Audio.FFT;
 using fluXis.Audio.FFT.Structures.Processor;
 using fluXis.Scripting.Attributes;
 using fluXis.Utils.Extensions;
 using JetBrains.Annotations;
-using NLua;
 
 namespace fluXis.Scripting.Models;
 
+// [LuauUserdata("AudioAnalyzer")]
 [LuaDefinition("audio", Name = "AudioAnalyzer", Public = true)]
-public class LuaAudioAnalyzer : ILuaModel
+public partial class LuaAudioAnalyzer : ILuaModel
 {
     [CanBeNull]
     private AudioAnalyzer analyzer { get; }
 
-    private Lua lua { get; }
+    private LuauState lua { get; }
 
-    public LuaAudioAnalyzer([CanBeNull] AudioAnalyzer analyzer, Lua lua = null)
+    public LuaAudioAnalyzer([CanBeNull] AudioAnalyzer analyzer, LuauState lua = null)
     {
         this.analyzer = analyzer;
         this.lua = lua;
     }
 
-    [LuaMember(Name = "AmplitudesInRange")]
-    public LuaTable GetAmplitudesInRange(
+    [LuauMember("AmplitudesInRange")]
+    public LuauTable GetAmplitudesInRange(
         double startTime,
         double endTime,
         double interval,
@@ -35,5 +36,5 @@ public class LuaAudioAnalyzer : ILuaModel
             (int)interval,
             amplitudeCount ?? AudioAnalyzer.FFT_BINS,
             (parameters is null) ? null : new FFTProcessor(parameters)
-        ).ToLuaTable(lua);
+        ).ToLuaTable(lua) ?? lua.CreateTable();
 }

@@ -5,13 +5,13 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Diagnostics;
 using System.Reflection;
-using fluXis.Map.Structures;
+using Darp.Luau;
 using fluXis.Scripting;
 using fluXis.Scripting.Models;
 using Humanizer;
+using JetBrains.Annotations;
 using Midori.Utils.Extensions;
 using Newtonsoft.Json;
-using NLua;
 using osu.Framework.Logging;
 using osuTK;
 using osuTK.Graphics;
@@ -30,15 +30,22 @@ public static class LuaExtensions
     [ThreadStatic]
     private static int currentDepth;
 
-    // All conversion delegates to this
-    private static object convertToLua(object value, Lua lua, int version = 1)
+    public static LuauFunction CreateLuaFunction(this MethodInfo info, [CanBeNull] object target, LuauState state) => state.CreateFunctionManual(args =>
     {
-        if (value == null) return null;
+        // TODO: implement
+        return LuauReturn.Ok();
+    });
+
+    // All conversion delegates to this
+    private static IntoLuau convertToLua(object value, LuauState lua, int version = 1)
+    {
+        // TODO: instead of returning a value, assign to table
+        if (value == null) return new IntoLuau();
 
         var type = value.GetType();
 
-        if (type.IsPrimitive || value is decimal || value is string)
-            return value;
+        // if (type.IsPrimitive || value is decimal || value is string)
+        //     return new LuauValue(value);
 
         // Explicit conversion
         // do this for types we don't have control over
@@ -46,39 +53,37 @@ public static class LuaExtensions
         switch (value)
         {
             case Vector2 v:
-                return new LuaVector2(v);
+                return IntoLuau.FromUserdata(new LuaVector2(v));
 
             case Color4 c:
-                return new LuaColor4(c);
+                return IntoLuau.FromUserdata(new LuaColor4(c));
 
-            case HitObject o:
-                return new LuaHitObject(o);
+            // case HitObject o:
+            //     return IntoLuau.FromUserdata(new LuaHitObject(o));
         }
 
         if (value is IEnumerable enumerable)
             return enumerable.ToLuaTable(lua, version);
 
-        return value.ToLuaTable(lua, version);
+        return value.ToLuaTable(lua, version) ?? lua.CreateTable();
     }
 
-    public static LuaTable ToLuaTable(this IEnumerable collection, Lua lua, int version = 1)
+    public static LuauTable ToLuaTable(this IEnumerable collection, LuauState lua, int version = 1)
     {
         ArgumentNullException.ThrowIfNull(lua);
 
-        var luaTable = lua.DoString("return {}")[0] as LuaTable;
+        var luaTable = lua.CreateTable();
         int index = 1;
-
-        Debug.Assert(luaTable != null);
 
         foreach (var item in collection)
         {
-            luaTable[index++] = convertToLua(item, lua, version);
+            luaTable.Set(index, convertToLua(item, lua, version));
         }
 
         return luaTable;
     }
 
-    public static LuaTable ToLuaTable(this object obj, Lua lua, int version = 1)
+    public static LuauTable? ToLuaTable(this object obj, LuauState lua, int version = 1)
     {
         ArgumentNullException.ThrowIfNull(lua);
 
@@ -107,8 +112,7 @@ public static class LuaExtensions
             var type = obj.GetType();
             var typeCache = reflection_cache.GetOrAdd(type, generateTypeCache);
 
-            var itemTable = lua.DoString("return {}")[0] as LuaTable;
-            Debug.Assert(itemTable != null);
+            var itemTable = lua.CreateTable();
 
             foreach (var propGroup in typeCache.Properties)
             {
@@ -118,7 +122,7 @@ public static class LuaExtensions
                 try
                 {
                     var value = cachedProp.Property.GetValue(obj);
-                    itemTable[cachedProp.LuaName] = convertToLua(value, lua, version);
+                    itemTable.Set(cachedProp.LuaName, convertToLua(value, lua, version));
                 }
                 catch (Exception ex)
                 {
@@ -136,8 +140,8 @@ public static class LuaExtensions
                     var value = cachedField.Field.GetValue(obj);
                     var luaValue = convertToLua(value, lua, version);
 
-                    itemTable[cachedField.LuaName] = luaValue;
-                    itemTable[cachedField.OriginalName] = luaValue;
+                    itemTable.Set(cachedField.LuaName, luaValue);
+                    itemTable.Set(cachedField.OriginalName, luaValue);
                 }
                 catch (Exception ex)
                 {
@@ -152,12 +156,8 @@ public static class LuaExtensions
 
                 try
                 {
-                    string tempKey = $"__temp_func_{Guid.NewGuid():N}";
-                    lua.RegisterFunction(tempKey, obj, cachedMethod.Method);
-
-                    itemTable[cachedMethod.LuaName] = lua[tempKey];
-
-                    lua[tempKey] = null;
+                    var func = cachedMethod.Method.CreateLuaFunction(obj, lua);
+                    itemTable.Set(cachedMethod.LuaName, func);
                 }
                 catch (Exception ex)
                 {
@@ -200,13 +200,13 @@ public static class LuaExtensions
                 || prop.GetCustomAttribute<NotMappedAttribute>(true) != null)
                 continue;
 
-            var attr = prop.GetCustomAttribute<LuaMemberAttribute>(true);
+            var attr = prop.GetCustomAttribute<LuauMemberAttribute>(true);
             string luaName;
 
             if (attr != null && !string.IsNullOrEmpty(attr.Name))
                 luaName = attr.Name;
             else
-                luaName = prop.Name.IsUpperCase() ? prop.Name.ToLower() : prop.Name.Camelize();
+                luaName = prop.Name.IsUpperCase() ? prop.Name.ToLowerInvariant() : prop.Name.Camelize();
 
             if (!typeCache.Properties.TryGetValue(luaName, out var list))
                 typeCache.Properties[luaName] = list = new();
@@ -245,13 +245,13 @@ public static class LuaExtensions
         {
             if (method.IsSpecialName || method.DeclaringType == typeof(object)) continue;
 
-            var attr = method.GetCustomAttribute<LuaMemberAttribute>(true);
+            var attr = method.GetCustomAttribute<LuauMemberAttribute>(true);
 
             if (attr == null) continue;
 
             string luaName = !string.IsNullOrEmpty(attr.Name)
                 ? attr.Name
-                : (method.Name.IsUpperCase() ? method.Name.ToLower() : method.Name.Camelize());
+                : (method.Name.IsUpperCase() ? method.Name.ToLowerInvariant() : method.Name.Camelize());
 
             if (!typeCache.Methods.TryGetValue(luaName, out var list))
                 typeCache.Methods[luaName] = list = new();

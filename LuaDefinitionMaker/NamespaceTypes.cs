@@ -4,8 +4,8 @@ using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Text;
+using Darp.Luau;
 using fluXis.Scripting.Attributes;
-using NLua;
 
 namespace LuaDefinitionMaker;
 
@@ -43,7 +43,7 @@ public class NamespaceTypes : LuaType
         foreach (var type in types)
         {
             var existingDefAttr = type.GetCustomAttribute<LuaDefinitionAttribute>(false);
-            var existingMemberAttr = type.GetCustomAttribute<LuaMemberAttribute>(false);
+            var existingMemberAttr = type.GetCustomAttribute<LuauMemberAttribute>(false);
 
             if (existingDefAttr != null)
             {

@@ -1,43 +1,44 @@
-﻿using fluXis.Map;
+﻿using Darp.Luau;
+using fluXis.Map;
 using fluXis.Scripting.Attributes;
-using NLua;
 
 namespace fluXis.Scripting.Models.Storyboarding;
 
+[LuauUserdata("Metadata")]
 [LuaDefinition("storyboard", Name = "metadata", Public = true)]
-public class LuaMetadata : ILuaModel
+public partial class LuaMetadata : ILuaModel
 {
     /// <summary>
     /// the non-romanized title of the current map
     /// </summary>
-    [LuaMember(Name = "title")]
+    [LuauMember("title")]
     public string Title { get; }
 
     /// <summary>
     /// the non-romanized artist of the current map
     /// </summary>
-    [LuaMember(Name = "artist")]
+    [LuauMember("artist")]
     public string Artist { get; }
 
-    [LuaMember(Name = "mapper")]
+    [LuauMember("mapper")]
     public string Mapper { get; }
 
     /// <summary>
     /// difficulty name of the current map
     /// </summary>
-    [LuaMember(Name = "difficulty")]
+    [LuauMember("difficulty")]
     public string Difficulty { get; }
 
     /// <summary>
     /// relative path to the background image
     /// </summary>
-    [LuaMember(Name = "background")]
+    [LuauMember("background")]
     public string Background { get; }
 
     /// <summary>
     /// relative path to the cover image
     /// </summary>
-    [LuaMember(Name = "cover")]
+    [LuauMember("cover")]
     public string Cover { get; }
 
     public LuaMetadata(PlayableMap map)

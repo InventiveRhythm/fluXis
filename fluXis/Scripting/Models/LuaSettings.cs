@@ -1,17 +1,18 @@
-﻿using fluXis.Configuration;
+﻿using Darp.Luau;
+using fluXis.Configuration;
 using fluXis.Scripting.Attributes;
-using NLua;
 
 namespace fluXis.Scripting.Models;
 
 // in storyboard for now, until effect scripting gets worked on more
+[LuauUserdata("Settings")]
 [LuaDefinition("storyboard", Name = "settings", Public = true)]
-public class LuaSettings : ILuaModel
+public partial class LuaSettings : ILuaModel
 {
-    [LuaMember(Name = "scrollspeed")]
+    [LuauMember("scrollspeed")]
     public float ScrollSpeed { get; }
 
-    [LuaMember(Name = "upscroll")]
+    [LuauMember("upscroll")]
     public bool UpScroll { get; }
 
     public LuaSettings(FluXisConfig config)

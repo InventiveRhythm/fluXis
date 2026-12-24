@@ -3,18 +3,19 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using Darp.Luau;
 using fluXis.Map;
 using fluXis.Map.Structures;
 using fluXis.Map.Structures.Bases;
 using fluXis.Map.Structures.Events;
 using fluXis.Scripting.Attributes;
 using fluXis.Utils.Extensions;
-using NLua;
 
 namespace fluXis.Scripting.Models.Storyboarding;
 
+// [LuauUserdata("Map")]
 [LuaDefinition("map", Name = "map", Public = true)]
-public class LuaMap : ILuaModel
+public partial class LuaMap : ILuaModel
 {
     private static Dictionary<string, Type> lookup { get; }
 
@@ -25,9 +26,9 @@ public class LuaMap : ILuaModel
     }
 
     private PlayableMap map { get; }
-    private Lua lua { get; }
+    private LuauState lua { get; }
 
-    public LuaMap(PlayableMap map, Lua lua = null)
+    public LuaMap(PlayableMap map, LuauState lua = null)
     {
         this.map = map;
         this.lua = lua;
@@ -40,15 +41,16 @@ public class LuaMap : ILuaModel
     /// Example:
     /// NotesInRange(0, 1000, { "flux:keys/normal", "flux:keys/long" })
     /// </summary>
-    [LuaMember(Name = "ObjectsInRange")]
-    public LuaTable GetObjectsInRange(double startTime, double endTime, LuaTable? types = null)
+    [LuauMember("ObjectsInRange")]
+    public LuauTable GetObjectsInRange(double startTime, double endTime, LuauTable? types = null)
     {
         var objects = getInRange([.. map.Objects], startTime, endTime);
 
         if (types is null)
             return objects.ToLuaTable(lua);
 
-        var typesArr = types.Values.Cast<string>().ToArray();
+        // todo: this breaks.
+        var typesArr = types.Cast<string>().ToArray();
 
         return objects.Where(h =>
         {
@@ -63,10 +65,10 @@ public class LuaMap : ILuaModel
     /// Get all or specific types of Hitobjects in a range. Leave 'type' parameter if you want all HitObjects.
     /// 'Normal' HitObjectType will also give long notes not just normal notes.
     /// </summary>
-    [LuaMember(Name = "NotesInRange")]
+    [LuauMember("NotesInRange")]
     [LuaVersion(Until = 2)]
     [Obsolete("Use map:ObjectsInRange(...) instead")]
-    public LuaTable GetNotesInRangeLegacy(double startTime, double endTime, [LuaCanBeNull] /*[LuaCustomType(typeof(HitObjectType?))]*/ string? type = null)
+    public LuauTable GetNotesInRangeLegacy(double startTime, double endTime, [LuaCanBeNull] /*[LuaCustomType(typeof(HitObjectType?))]*/ string? type = null)
     {
         var objects = getInRange([.. map.ObjectsOfType<HitObject>()], startTime, endTime);
 
@@ -86,28 +88,28 @@ public class LuaMap : ILuaModel
 
 #nullable restore
 
-    [LuaMember(Name = "TimingPointsInRange")]
+    [LuauMember("TimingPointsInRange")]
     [LuaVersion(Until = 2)]
     [Obsolete("Use map:ObjectsInRange(...) instead")]
-    public LuaTable GetTimingPointsInRange(double startTime, double endTime)
+    public LuauTable GetTimingPointsInRange(double startTime, double endTime)
         => getInRange([.. map.ObjectsOfType<TimingPoint>()], startTime, endTime).ToLuaTable(lua);
 
-    [LuaMember(Name = "ScrollVelocitiesInRange")]
+    [LuauMember("ScrollVelocitiesInRange")]
     [LuaVersion(Until = 2)]
     [Obsolete("Use map:ObjectsInRange(...) instead")]
-    public LuaTable GetScrollVelocitiesInRange(double startTime, double endTime)
+    public LuauTable GetScrollVelocitiesInRange(double startTime, double endTime)
         => getInRange([.. map.ObjectsOfType<ScrollVelocity>()], startTime, endTime).ToLuaTable(lua);
 
-    [LuaMember(Name = "HitSoundFadesInRange")]
+    [LuauMember("HitSoundFadesInRange")]
     [LuaVersion(Until = 2)]
     [Obsolete("Use map:ObjectsInRange(...) instead")]
-    public LuaTable GetHitSoundFadesInRange(double startTime, double endTime)
+    public LuauTable GetHitSoundFadesInRange(double startTime, double endTime)
         => getInRange([.. map.ObjectsOfType<HitSoundFade>()], startTime, endTime).ToLuaTable(lua);
 
-    [LuaMember(Name = "EventsInRange")]
+    [LuauMember("EventsInRange")]
     [LuaVersion(Until = 2)]
     [Obsolete("Use map:ObjectsInRange(...) instead")]
-    public LuaTable GetEventsInRange(double startTime, double endTime, [LuaCustomType(typeof(IMapEvent))] string eventType)
+    public LuauTable GetEventsInRange(double startTime, double endTime, [LuaCustomType(typeof(IMapEvent))] string eventType)
     {
         var type = lookup.GetValueOrDefault(eventType);
         if (type is null) return new List<object>().ToLuaTable(lua);

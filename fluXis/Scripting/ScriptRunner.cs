@@ -1,5 +1,5 @@
 ﻿using System;
-using System.Text;
+using Darp.Luau;
 using fluXis.Map;
 using fluXis.Scripting.Attributes;
 using fluXis.Scripting.Models;
@@ -7,11 +7,10 @@ using JetBrains.Annotations;
 using osu.Framework.Graphics;
 using osu.Framework.Logging;
 using osu.Framework.Utils;
-using Lua = NLua.Lua;
-using LuaFunction = NLua.LuaFunction;
 
 namespace fluXis.Scripting;
 
+// todo: dispose state
 [LuaDefinition("shared", Hide = true)]
 public class ScriptRunner
 {
@@ -21,24 +20,15 @@ public class ScriptRunner
     protected PlayableMap Map { get; set; }
 
     public Action<string, string, string, object> DefineParameter;
-    protected Lua Lua { get; }
+    protected LuauState Lua { get; }
     protected VersionedLua VersionedLua { get; }
     protected int Version { get; private set; } = 1;
 
     protected ScriptRunner()
     {
-        var state = new KeraLua.Lua(false);
-        state.RequireF("", LuaNative.luaopen_base, true);
-        state.RequireF("table", LuaNative.luaopen_table, true);
-        state.RequireF("string", LuaNative.luaopen_string, true);
-        state.RequireF("math", LuaNative.luaopen_math, true);
-        state.RequireF("utf8", LuaNative.luaopen_utf8, true);
+        Lua = new LuauState();
+        Lua.LoadStandardLibraries(LuauLibraries.Base | LuauLibraries.Table | LuauLibraries.String | LuauLibraries.Math | LuauLibraries.Utf8);
 
-        state.NewTable();
-        state.SetGlobal("luanet");
-
-        Lua = new Lua(state);
-        Lua.State.Encoding = Encoding.UTF8;
         VersionedLua = new VersionedLua(Lua) { Version = Version };
     }
 
@@ -58,17 +48,13 @@ public class ScriptRunner
 
         VersionedLua.AddFunction("DefineParameter", defineParameter);
         VersionedLua.AddFunction("SetVersion", setVersion);
-
-        Lua.DoString("luanet = nil"); // this just lets you load any type because of course it does. library written by a monkey with typewriter on drugs
-        Lua.DoString("import = function() end"); // disable importing
     }
 
-    [CanBeNull]
-    protected LuaFunction GetFunction(string name)
+    protected LuauFunction? GetFunction(string name)
     {
         try
         {
-            return Lua.GetFunction(name);
+            return Lua.Globals.Get<LuauFunction>(name);
         }
         catch
         {
@@ -80,7 +66,7 @@ public class ScriptRunner
     {
         Initialize();
         VersionedLua.Resolve();
-        Lua.DoString(code);
+        Lua.Load(code).Execute();
     }
 
     /// <summary>

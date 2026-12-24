@@ -1,15 +1,16 @@
-﻿using fluXis.Scripting.Attributes;
+﻿using Darp.Luau;
+using fluXis.Scripting.Attributes;
 using fluXis.Storyboards;
-using NLua;
 
 namespace fluXis.Scripting.Models.Storyboarding.Elements;
 
+[LuauUserdata("StoryboardSprite")]
 [LuaDefinition("storyboard")]
-public class LuaStoryboardSprite : LuaStoryboardElement
+public partial class LuaStoryboardSprite : LuaStoryboardElement
 {
     protected override StoryboardElementType Type => StoryboardElementType.Sprite;
 
-    [LuaMember(Name = "texture")]
+    [LuauMember("texture")]
     public string TexturePath { get; set; } = string.Empty;
 
     public override StoryboardElement Build()

@@ -1,13 +1,14 @@
 ﻿using System;
+using Darp.Luau;
 using fluXis.Scripting.Attributes;
 using fluXis.Skinning;
 using fluXis.Storyboards;
-using NLua;
 
 namespace fluXis.Scripting.Models.Skinning;
 
+[LuauUserdata("Skin")]
 [LuaDefinition("skin", Name = "skin", Public = true)]
-public class LuaSkin : ILuaModel
+public partial class LuaSkin : ILuaModel
 {
     private ISkin skin { get; }
 
@@ -19,11 +20,11 @@ public class LuaSkin : ILuaModel
     /// <summary>
     /// gets the aspect ratio of a skin sprite. returns 1 if not available
     /// </summary>
-    [LuaMember(Name = "sprratio")]
+    [LuauMember("sprratio")]
     public float GetSpriteRatio([LuaCustomType(typeof(SkinSprite))] string str)
         => skin.GetSpriteAspectRatio(Enum.TryParse<SkinSprite>(str, out var s) ? s : SkinSprite.HitObject) ?? 1;
 
-    [LuaMember(Name = "colwidth")]
+    [LuauMember("colwidth")]
     public int GetColumnWidth(int mode)
     {
         try
@@ -36,7 +37,7 @@ public class LuaSkin : ILuaModel
         }
     }
 
-    [LuaMember(Name = "hitpos")]
+    [LuauMember("hitpos")]
     public int GetHitPosition(int mode)
     {
         try
@@ -49,7 +50,7 @@ public class LuaSkin : ILuaModel
         }
     }
 
-    [LuaMember(Name = "recoffset")]
+    [LuauMember("recoffset")]
     public int GetReceptorOffset(int mode)
     {
         try
@@ -62,7 +63,7 @@ public class LuaSkin : ILuaModel
         }
     }
 
-    [LuaMember(Name = "recfirst")]
+    [LuauMember("recfirst")]
     public bool GetReceptorsFirst(int mode)
     {
         try

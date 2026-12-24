@@ -1,19 +1,19 @@
-﻿using fluXis.Scripting.Attributes;
-using NLua;
+﻿using Darp.Luau;
+using fluXis.Scripting.Attributes;
 using osuTK;
 
 namespace fluXis.Scripting.Models;
 
+[LuauUserdata(nameof(Vector2))]
 [LuaDefinition("struct")]
-public class LuaVector2 : ILuaModel
+public sealed partial class LuaVector2 : ILuaModel
 {
-    [LuaHide]
     public Vector2 TKVector => new(X, Y);
 
-    [LuaMember(Name = "x")]
+    [LuauMember("x")]
     public float X { get; set; }
 
-    [LuaMember(Name = "y")]
+    [LuauMember("y")]
     public float Y { get; set; }
 
     public LuaVector2(Vector2 vec)

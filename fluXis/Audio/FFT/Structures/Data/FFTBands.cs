@@ -1,20 +1,20 @@
-using NLua;
+using Darp.Luau;
 
 namespace fluXis.Audio.FFT.Structures.Data;
 
 public readonly struct FFTBands
 {
-    [LuaMember(Name = "low")]
-    public readonly float Low;
+    [LuauMember("low")]
+    public float Low { get; }
 
-    [LuaMember(Name = "mid")]
-    public readonly float Mid;
+    [LuauMember("mid")]
+    public float Mid { get; }
 
-    [LuaMember(Name = "high")]
-    public readonly float High;
+    [LuauMember("high")]
+    public float High { get; }
 
-    [LuaMember(Name = "total")]
-    public readonly float Total;
+    [LuauMember("total")]
+    public float Total { get; }
 
     public FFTBands(float low, float mid, float high, float total)
     {
@@ -24,7 +24,7 @@ public readonly struct FFTBands
         Total = total;
     }
 
-    [LuaMember(Name = "GetDominantBand")]
+    [LuauMember("GetDominantBand")]
     public FFTBandType GetDominantBand()
     {
         if (Low >= Mid && Low >= High)

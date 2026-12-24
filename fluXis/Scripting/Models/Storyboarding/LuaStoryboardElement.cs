@@ -1,63 +1,60 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using Darp.Luau;
 using fluXis.Scripting.Attributes;
 using fluXis.Storyboards;
 using Newtonsoft.Json.Linq;
-using NLua;
 using osu.Framework.Graphics;
 
 namespace fluXis.Scripting.Models.Storyboarding;
 
+[LuauUserdata("StoryboardElement")]
 [LuaDefinition("storyboard")]
-public class LuaStoryboardElement : ILuaModel
+public partial class LuaStoryboardElement : ILuaModel
 {
-    [LuaHide]
     protected virtual StoryboardElementType Type => StoryboardElementType.Script;
 
-    [LuaMember(Name = "layer")]
+    [LuauMember("layer")]
     public StoryboardLayer Layer { get; set; }
 
-    [LuaMember(Name = "time")]
+    [LuauMember("time")]
     public float StartTime { get; set; }
 
-    [LuaMember(Name = "endtime")]
+    [LuauMember("endtime")]
     public float EndTime { get; set; }
 
-    [LuaMember(Name = "anchor")]
+    [LuauMember("anchor")]
     public Anchor Anchor { get; set; } = Anchor.TopLeft;
 
-    [LuaMember(Name = "origin")]
+    [LuauMember("origin")]
     public Anchor Origin { get; set; } = Anchor.TopLeft;
 
-    [LuaMember(Name = "x")]
+    [LuauMember("x")]
     public float StartX { get; set; }
 
-    [LuaMember(Name = "y")]
+    [LuauMember("y")]
     public float StartY { get; set; }
 
-    [LuaMember(Name = "z")]
+    [LuauMember("z")]
     public int ZIndex { get; set; }
 
-    [LuaMember(Name = "blend")]
+    [LuauMember("blend")]
     public bool Blending { get; set; }
 
-    [LuaMember(Name = "blendMode")]
+    [LuauMember("blendMode")]
     public DefaultBlendingParameters BlendingMode { get; set; } = DefaultBlendingParameters.Add;
 
-    [LuaMember(Name = "width")]
+    [LuauMember("width")]
     public float Width { get; set; }
 
-    [LuaMember(Name = "height")]
+    [LuauMember("height")]
     public float Height { get; set; }
 
-    [LuaMember(Name = "color")]
+    [LuauMember("color")]
     public uint Color { get; set; } = 0xffffffff;
 
-    [LuaHide]
     public List<LuaStoryboardAnimation> Animations { get; set; } = new();
-
-    [LuaHide]
     public Dictionary<string, JToken> ExtraParameters { get; set; } = new();
 
 #nullable enable
@@ -70,8 +67,9 @@ public class LuaStoryboardElement : ILuaModel
     /// <param name="startVal">the value this animation starts with (input based on type). leave nil or empty to not use startVal</param>
     /// <param name="endVal">the value this animation ends with (input based on type)</param>
     /// <param name="ease">the easing function used for this animation</param>
-    [LuaMember(Name = "animate")]
-    public void AddAnimation([LuaCustomType(typeof(StoryboardAnimationType))] string type, float time, float len, [LuaCanBeNull] string? startVal, string endVal, [LuaCustomType(typeof(Easing))] string ease) =>
+    [LuauMember("animate")]
+    public void AddAnimation([LuaCustomType(typeof(StoryboardAnimationType))] string type, float time, float len, [LuaCanBeNull] string? startVal, string endVal,
+                             [LuaCustomType(typeof(Easing))] string ease) =>
         Animations.Add(new LuaStoryboardAnimation(this)
         {
             StartTime = time,
@@ -84,7 +82,7 @@ public class LuaStoryboardElement : ILuaModel
         });
 #nullable restore
 
-    [LuaMember(Name = "param")]
+    // [LuauMember("param")]
     public object GetParameter(string key, object fallback)
     {
         if (!ExtraParameters.TryGetValue(key, out var value))
@@ -93,7 +91,6 @@ public class LuaStoryboardElement : ILuaModel
         return value.ToObject<object>();
     }
 
-    [LuaHide]
     public virtual StoryboardElement Build() => new()
     {
         Type = Type,

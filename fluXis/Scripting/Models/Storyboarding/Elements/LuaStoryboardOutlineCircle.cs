@@ -1,15 +1,16 @@
-﻿using fluXis.Scripting.Attributes;
+﻿using Darp.Luau;
+using fluXis.Scripting.Attributes;
 using fluXis.Storyboards;
-using NLua;
 
 namespace fluXis.Scripting.Models.Storyboarding.Elements;
 
+[LuauUserdata("StoryboardOutlineCircle")]
 [LuaDefinition("storyboard")]
-public class LuaStoryboardOutlineCircle : LuaStoryboardElement
+public partial class LuaStoryboardOutlineCircle : LuaStoryboardElement
 {
     protected override StoryboardElementType Type => StoryboardElementType.OutlineCircle;
 
-    [LuaMember(Name = "border")]
+    [LuauMember("border")]
     public float Border { get; set; }
 
     public override StoryboardElement Build()

@@ -1,21 +1,22 @@
-﻿using fluXis.Scripting.Attributes;
+﻿using Darp.Luau;
+using fluXis.Scripting.Attributes;
 using fluXis.Storyboards;
-using NLua;
 
 namespace fluXis.Scripting.Models.Storyboarding.Elements;
 
+[LuauUserdata("StoryboardText")]
 [LuaDefinition("storyboard")]
-public class LuaStoryboardText : LuaStoryboardElement
+public partial class LuaStoryboardText : LuaStoryboardElement
 {
     protected override StoryboardElementType Type => StoryboardElementType.Text;
 
-    [LuaMember(Name = "size")]
+    [LuauMember("size")]
     public float FontSize { get; set; } = 20;
 
-    [LuaMember(Name = "text")]
+    [LuauMember("text")]
     public string Text { get; set; } = "text";
 
-    [LuaMember(Name = "renderBoundsOnly")]
+    [LuauMember("renderBoundsOnly")]
     public bool RenderBoundsOnly { get; set; }
 
     public override StoryboardElement Build()
