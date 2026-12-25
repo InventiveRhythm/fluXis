@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using Darp.Luau;
+using fluXis.Scripting.Attributes;
 using fluXis.Utils.Extensions;
 using JetBrains.Annotations;
 
@@ -81,7 +82,7 @@ public class VersionedLua
         // Register functions
         foreach (var (name, fn) in resolvedFns)
         {
-            var func = fn.Method.CreateLuaFunction(fn.Target, lua);
+            var func = fn.Method.CreateLuaFunction(fn.Target, lua, Version, true);
             lua.Globals.Set(name, func);
             registered.Add(name);
         }
@@ -90,8 +91,9 @@ public class VersionedLua
         foreach (var (name, model, isVersioned, members) in resolvedModels)
         {
             registered.Add(name);
+            lua.Globals.Set(name, IntoLuau.FromUserdata(new LuaModelBridge(lua, model, Version)));
 
-            if (!isVersioned)
+            /*if (!isVersioned)
             {
                 // TODO:
                 // lua[name] = model;
@@ -100,7 +102,7 @@ public class VersionedLua
 
             // TODO:
             // lua.NewTable(name);
-            foreach (var m in members) registerMember(name, model, m);
+            foreach (var m in members) registerMember(name, model, m);*/
         }
     }
 
@@ -134,7 +136,9 @@ public class VersionedLua
         {
             case MethodInfo mi:
             {
-                var func = mi.CreateLuaFunction(model, lua);
+                var func = mi.CreateLuaFunction(model, lua, Version);
+
+                lua.Globals.Set(path, func);
                 // TODO: what does this even do vro
                 // lua[path] = skipSelf.Call(lua.GetTable(modelName), raw)[0];
                 break;

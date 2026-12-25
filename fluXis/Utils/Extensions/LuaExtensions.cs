@@ -7,11 +7,14 @@ using System.Diagnostics;
 using System.Reflection;
 using Darp.Luau;
 using fluXis.Scripting;
+using fluXis.Scripting.Attributes;
 using fluXis.Scripting.Models;
+using fluXis.Storyboards;
 using Humanizer;
 using JetBrains.Annotations;
 using Midori.Utils.Extensions;
 using Newtonsoft.Json;
+using osu.Framework.Graphics;
 using osu.Framework.Logging;
 using osuTK;
 using osuTK.Graphics;
@@ -30,22 +33,52 @@ public static class LuaExtensions
     [ThreadStatic]
     private static int currentDepth;
 
-    public static LuauFunction CreateLuaFunction(this MethodInfo info, [CanBeNull] object target, LuauState state) => state.CreateFunctionManual(args =>
+    public static LuauFunction CreateLuaFunction(this MethodInfo info, [CanBeNull] object target, LuauState state, int version, bool global = false) => state.CreateFunctionManual(args =>
     {
-        // TODO: implement
-        return LuauReturn.Ok();
+        ScriptRunner.Logger.Add($"Running {info.Name} on {target?.GetType().Name}.", LogLevel.Debug);
+        var arg = new List<object>();
+        var i = 0;
+
+        if (!global)
+            i++;
+
+        for (; i < info.GetParameters().Length; i++)
+        {
+            var parameter = info.GetParameters()[i];
+            var val = getValue(args[i + 1], parameter.ParameterType);
+            arg.Add(val);
+        }
+
+        var result = info.Invoke(target, [.. arg]);
+        return LuauReturn.Ok(ConvertToLua(result, state, version));
+
+        object getValue(LuauValueView view, Type type)
+        {
+            if (type == typeof(int)) return view.Get<int>();
+            if (type == typeof(long)) return view.Get<long>();
+            if (type == typeof(float)) return view.Get<float>();
+            if (type == typeof(double)) return view.Get<double>();
+            if (type == typeof(string)) return view.Get<string>();
+
+            throw new ArgumentOutOfRangeException($"No value getter implemented for {type}.");
+        }
     });
 
     // All conversion delegates to this
-    private static IntoLuau convertToLua(object value, LuauState lua, int version = 1)
+    public static IntoLuau ConvertToLua(object value, LuauState lua, int version = 1)
     {
         // TODO: instead of returning a value, assign to table
-        if (value == null) return new IntoLuau();
+        if (value == null) return default;
 
-        var type = value.GetType();
-
-        // if (type.IsPrimitive || value is decimal || value is string)
-        //     return new LuauValue(value);
+        // this sucks but oh well
+        if (value is long) return (long)value;
+        if (value is bool) return (bool)value;
+        if (value is uint) return (uint)value;
+        if (value is float) return (float)value;
+        if (value is double) return (double)value;
+        if (value is string) return (string)value;
+        if (value is LuauValue) return (LuauValue)value;
+        if (value is int or Anchor or StoryboardLayer) return (int)value;
 
         // Explicit conversion
         // do this for types we don't have control over
@@ -65,6 +98,8 @@ public static class LuaExtensions
         if (value is IEnumerable enumerable)
             return enumerable.ToLuaTable(lua, version);
 
+        ScriptRunner.Logger.Add($"Turning {value.GetType().Name} to table.", LogLevel.Debug);
+
         return value.ToLuaTable(lua, version) ?? lua.CreateTable();
     }
 
@@ -77,7 +112,7 @@ public static class LuaExtensions
 
         foreach (var item in collection)
         {
-            luaTable.Set(index, convertToLua(item, lua, version));
+            luaTable.Set(index, ConvertToLua(item, lua, version));
         }
 
         return luaTable;
@@ -122,7 +157,7 @@ public static class LuaExtensions
                 try
                 {
                     var value = cachedProp.Property.GetValue(obj);
-                    itemTable.Set(cachedProp.LuaName, convertToLua(value, lua, version));
+                    itemTable.Set(cachedProp.LuaName, ConvertToLua(value, lua, version));
                 }
                 catch (Exception ex)
                 {
@@ -138,7 +173,7 @@ public static class LuaExtensions
                 try
                 {
                     var value = cachedField.Field.GetValue(obj);
-                    var luaValue = convertToLua(value, lua, version);
+                    var luaValue = ConvertToLua(value, lua, version);
 
                     itemTable.Set(cachedField.LuaName, luaValue);
                     itemTable.Set(cachedField.OriginalName, luaValue);
@@ -156,7 +191,7 @@ public static class LuaExtensions
 
                 try
                 {
-                    var func = cachedMethod.Method.CreateLuaFunction(obj, lua);
+                    var func = cachedMethod.Method.CreateLuaFunction(obj, lua, version);
                     itemTable.Set(cachedMethod.LuaName, func);
                 }
                 catch (Exception ex)

@@ -1,6 +1,6 @@
 using System;
 
-namespace fluXis.Scripting;
+namespace fluXis.Scripting.Attributes;
 
 [AttributeUsage(AttributeTargets.Method | AttributeTargets.Property | AttributeTargets.Field, AllowMultiple = false)]
 public sealed class LuaVersionAttribute : Attribute

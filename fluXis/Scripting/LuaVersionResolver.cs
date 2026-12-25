@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using fluXis.Scripting.Attributes;
 using JetBrains.Annotations;
 
 namespace fluXis.Scripting;
